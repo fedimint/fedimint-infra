@@ -3446,16 +3446,17 @@
         "nixpkgs": "nixpkgs_10"
       },
       "locked": {
-        "lastModified": 1795048742,
-        "narHash": "sha256-SmbZgWxYRaOg/layThRS0zOnm1YHv1XF3wY5zLjIb6s=",
-        "ref": "refs/heads/master",
-        "rev": "c38033c4d3d5cb05dda340386b445b5059762f53",
-        "revCount": 54,
+        "lastModified": 1796028525,
+        "narHash": "sha256-P0gyMnbRubgiMf7yugYW2WfEJEG5gZPGFHf5MgfDOAE=",
+        "ref": "refs/namespaces/z6MkiksiCWT4LDhMQK75t6y3m2gj5iQPE1nhJfJuX1wd5Uef/refs/heads/fedimint-dismiss-own-review",
+        "rev": "522dfc5747f16e7ae00c84709aee3f100a7f9e62",
+        "revCount": 55,
         "type": "git",
         "url": "https://radicle.dpc.pw/zR8u6vetg8SFDCYwnCAoBuZB32aE.git"
       },
       "original": {
-        "rev": "c38033c4d3d5cb05dda340386b445b5059762f53",
+        "ref": "refs/namespaces/z6MkiksiCWT4LDhMQK75t6y3m2gj5iQPE1nhJfJuX1wd5Uef/refs/heads/fedimint-dismiss-own-review",
+        "rev": "522dfc5747f16e7ae00c84709aee3f100a7f9e62",
         "type": "git",
         "url": "https://radicle.dpc.pw/zR8u6vetg8SFDCYwnCAoBuZB32aE.git"
       }

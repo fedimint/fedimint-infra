@@ -1485,6 +1485,7 @@ let
                 --workflow-run-approval-credential fedimint \
                 --team-read-org fedimint=fedimint \
                 --public-gist-account fedimint=332691140 \
+                --dismiss-own-review fedimint=332691140@fedimint/fedimint-observer \
                 --pr-head-prefix tau/ \
                 --import-context-fd 3 \
                 "$@"
