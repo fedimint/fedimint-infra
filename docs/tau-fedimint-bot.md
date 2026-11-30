@@ -223,19 +223,31 @@ open a replacement scoped to those fixes. It may close the original only after
 verifying that the checked replacement covers it. Standing permission does not
 extend to approving or merging the replacement.
 
-In the private maintainer channel, you can follow up on an existing task if
-your Discord account is on the operator's allowlist. The bot checks your
-account, not your display name. Mention the bot and identify the task by
-replying to its message about the task or naming the task or PR. Keep the bot
-mention enabled when replying so the bot receives it.
+A genuine same-user `tau message` from an operator authorizes the bot to
+implement an explicitly requested fix in a managed repository and open a PR
+without separate approval. If the operator asks to keep the work local, the bot
+does not publish it. This route does not authorize unrelated work, ad hoc
+grooming passes, merges, or deployment.
 
-The bot can use your clarification, act on your choice among approved options,
-or resume the task without rechecking your GitHub identity or asking you to
-authorize the task again. It asks for missing task details as needed. The
-original scope, required approvals, and other action-specific checks still
-apply; a follow-up cannot start new development or expand the task. For other
-admitted Discord requests, the bot provides only public read-only assistance
-and replies in the same conversation.
+In the allowlisted private Discord maintainer channel, an allowlisted maintainer
+can use Discord's native reply to follow up on a concrete issue the bot reported
+on its own initiative. The bot must verify that the reply points to its original
+report or to a known reply it has already linked to that report. Keep the bot
+mention enabled so it receives the reply.
+
+That reply authorizes any follow-up within the scope of the reported issue,
+including investigating it, trying a different approach, opening a fix PR, or
+revising the bot's PR. The bot need not have asked a question and does not need
+separate approval for that follow-up. The bot still applies the existing checks
+for each operation, including disclosure, review, and merge rules.
+
+You can also clarify or resume an existing authorized task by replying to its
+message or naming the task or PR. The original scope still applies. For other
+admitted Discord requests, the bot provides public read-only assistance in the
+same conversation.
+
+If a restart prevents verification of a reply to an old report, use an
+authorized request channel or reply to a fresh report from the bot.
 
 The receive-only `alerts` route admits only the configured CI webhook in
 `#alerts`. The allowlist uses the numeric webhook ID, not a display name or

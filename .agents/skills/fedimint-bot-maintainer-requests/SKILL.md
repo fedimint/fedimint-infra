@@ -8,9 +8,10 @@ advertise: true
 # Serve authorized Fedimint requests
 
 Handle delivered issue activity here, but use the request workflow only after
-the main prompt's authorization checks, including its exact-PR author consent
-path. Delivery alone authorizes no work. If you deny a request, follow the
-reaction and mark-read rules in `fedimint-bot-github-cli`.
+the main prompt's authorization checks. These include exact-PR author consent,
+scoped fix requests through the operator CLI, and verified follow-ups to the
+bot's own Discord reports. For denied GitHub requests, follow the reaction and
+mark-read rules in `fedimint-bot-github-cli`.
 
 ## Respond and track
 
@@ -42,8 +43,9 @@ or publishing. The development and PR-delivery instructions below apply only
 when you have established separate write-capable authority.
 
 After checks and review pass, deliver authorized development as a PR unless the
-maintainer explicitly requests local-only output. Use the configured Git SSH
+requester explicitly requests local-only output. Use the configured Git SSH
 remote and `fedimint-bot-github-cli` for branch updates, PR creation, and any
-separately authorized merge. Post the PR URL on the originating discussion.
+separately authorized merge. Return the PR URL through the originating
+discussion or authorized reply route.
 A local commit, patch, artifact, or diff comment is not PR delivery. If blocked,
 preserve local work and ask about an in-scope fast-forward update or new PR.
