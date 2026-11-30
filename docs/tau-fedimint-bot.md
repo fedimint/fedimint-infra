@@ -192,8 +192,13 @@ Dependabot PRs, the bot focuses on approval and merge when eligible, or on a
 replacement PR to fix compatibility. The broker cannot pin a change request to a
 commit, so the bot checks the PR head and base before and after posting and
 verifies the returned review. A later `COMMENT` cannot clear a formal change
-request. If the bot lacks approval authority, a maintainer with review dismissal
-permissions can dismiss a stale request.
+request. An authorized approval from the bot supersedes its earlier change
+request. In `fedimint/fedimint-observer`, a bot that lacks approval authority can
+withdraw its own outstanding change request after an independent passing
+re-review confirms that the current head and base resolve all original
+blockers. GitHub still enforces the target branch's dismissal rules. In other
+repositories, or if GitHub denies the withdrawal, a maintainer with dismissal
+permission can clear the stale request.
 
 Maintainer admission still comes from GitHub's effective repository collaborator
 permissions plus the existing configured numeric-ID exception. Request

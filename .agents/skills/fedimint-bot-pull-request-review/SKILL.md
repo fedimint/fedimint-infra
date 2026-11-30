@@ -61,6 +61,12 @@ Follow `fedimint-bot-github-cli` for the review write and for any separate
 SHA-bound APPROVE. The REQUEST_CHANGES lane does not require approval or merge
 authority. If you cannot publish the feedback, keep it and report it as pending.
 
+On an admitted re-review, withdraw a change request only if the bot authored it
+and the independent review confirms that all its blockers are resolved at the
+current head and base. If you have approval authority, submit the separate
+SHA-bound APPROVE instead. Follow the GitHub CLI skill for withdrawal. Team-only
+and Dependabot reviews grant no dismissal authority.
+
 Reuse a documented independent PASS only if it covers the exact current head,
 verified target base, and applicable scope, with no new relevant facts or
 unresolved findings. If the base comparison changed or was not recorded, get a

@@ -300,14 +300,14 @@ but the head or base changed or could not be verified afterward, identify the
 review and immediately flag it to a target maintainer for dismissal if it still
 blocks the PR. Do not claim the reviewed blocker applies to the current patch.
 
-A later COMMENT does not clear REQUEST_CHANGES. If re-review clears the blocker
-but approval is not authorized, report the result and ask a target maintainer
-to dismiss the stale request if it still blocks the PR.
+A later COMMENT does not clear REQUEST_CHANGES. An authorized, verified
+APPROVE supersedes the bot's own earlier change request. Without approval
+authority, use the withdrawal procedure below.
 
 Use the inspected full 40-character lowercase hex SHA. Pinned approval submits
 `event=APPROVE` and `commit_id=FULL_SHA`, with no body or extra flags. No unpinned
 or raw API approval. Publish substantive feedback separately, naming the full
-SHA; without approval authority, publish only the appropriate feedback review.
+SHA.
 
 Before approval, check for an existing effective bot approval at this SHA and
 recheck that authority and review evidence still apply. Immediately before and
@@ -331,6 +331,40 @@ Review files must be regular, single-link files no larger than 1 MiB, reached
 without symlinks or nested mounts. Keep them below the project root or in an
 unpredictable `/tmp/public` path. Relative paths resolve from the invocation
 directory; use an absolute path when crossing between those roots.
+
+## Withdraw the bot's own change request
+
+Self-dismissal is enabled only in `fedimint/fedimint-observer`. Elsewhere, ask
+a target maintainer to dismiss the stale review if it still blocks the PR.
+
+Use this procedure only for an admitted re-review of an open PR. Require an
+independent PASS at the exact current head and base. Identify the specific prior
+review and confirm that the passing review resolves all of its blockers. Publish
+the passing feedback before withdrawing the change request. Follow any newer
+maintainer instructions. Team-only and Dependabot reviews grant no dismissal
+authority.
+
+Immediately before dismissal, verify the PR is still open at the inspected head
+and base. Confirm that `fedimint-tau` (numeric ID `332691140`) authored the
+specific review and that its state is still `CHANGES_REQUESTED`. Never dismiss
+another reviewer's feedback or an approval. Give the reason for withdrawal and
+include the full inspected head SHA. Dismissal neither approves the PR nor
+authorizes a merge.
+
+```sh
+gh pr dismiss-own-review NUMBER -R fedimint/fedimint-observer --review-id ID --reason TEXT
+```
+
+Use positive decimal IDs with no leading zeros. Quote a nonblank, single-line
+reason of at most 512 UTF-8 bytes with no control characters. GitHub publishes
+it. The broker confirms the matching dismissal and exits silently on success.
+
+Verify `DISMISSED` on the review with the same ID and author, then recheck the
+PR head and base. If either moved, report the observed dismissal without making
+a claim about the new patch. If dismissal fails with a denial, report the reason
+and ask a target maintainer to dismiss the stale request. If the outcome is
+unclear, check the review state before reporting it. Do not retry an ambiguous
+submission.
 
 ## Delivered GitHub notifications
 
@@ -465,7 +499,8 @@ deprecated positions, pending-review arrays, or raw whole-review API writes.
 ## Boundaries and troubleshooting
 
 Permanent deletion, changing an existing pull request's base or
-head, moderation, administration, review dismissal, auth/config access, and
+head, moderation, administration, dismissal outside the bot's own change
+request withdrawal procedure, auth/config access, and
 arbitrary API calls are denied. Branch publication uses the configured Git SSH
 remote rather than this broker. Fast-forward updates to another author's exact
 branch require an authorized maintainer's explicit request for that branch and

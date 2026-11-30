@@ -180,6 +180,7 @@ let
         grep -F -- '--workflow-run-approval-credential fedimint' handler
         grep -F -- '--team-read-org fedimint=fedimint' handler
         grep -F -- '--public-gist-account fedimint=332691140' handler
+        grep -F -- '--dismiss-own-review fedimint=332691140@fedimint/fedimint-observer \' handler
 
         # Both public command names must select the same patched executable.
         test "$(command -v direnv)" -ef "$(command -v direnv-dpc)"
