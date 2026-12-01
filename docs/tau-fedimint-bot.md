@@ -126,11 +126,19 @@ resumes the session.
 
 ## GitHub and Discord
 
-GitHub ingress watches core, SDK, and infra. It is notification-triggered, not a
-complete activity feed. Comments require a direct bot mention; review requests
+GitHub ingress watches core, SDK, infra, Observer, and `fedimint.org`. It is
+notification-triggered, not a complete activity feed. Comments require a direct
+bot mention; review requests
 must target the bot. Repository watch subscriptions persist after the notifier
 stops. Notification admission and permission lookup are separate from outbound
 broker authority.
+
+The canonical coordinator pulls sampled unread diagnostics for the existing
+watches and records blocked cases in local Clank. The runner operator resolves
+those cases; diagnostic records cannot mark GitHub threads read. When disabling
+this feature, arrange explicit operator cancellation of the persisted
+`github-unread-diagnostics` timer. Removing its preset alone does not cancel a
+timer in the resumed session.
 
 For task policy, use
 [`fedimint-bot-maintainer-requests`](../.agents/skills/fedimint-bot-maintainer-requests/SKILL.md)

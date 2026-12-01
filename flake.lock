@@ -5205,16 +5205,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1795577168,
-        "narHash": "sha256-SNhlw+NFDPPI9JtgaLzXLkXi6bcP+R/v3kqwzgvRdMw=",
+        "lastModified": 1796155167,
+        "narHash": "sha256-Rw9jgogsemlV+k4ToqWAF6hrLOyvnX0BhoGE9Y2cGPM=",
         "ref": "refs/heads/master",
-        "rev": "2fd90d484e90143c0e939c56ef81cbaedcbfb614",
-        "revCount": 47,
+        "rev": "27b7932e989e8926bb06e13a0f4b80ecfe550204",
+        "revCount": 52,
         "type": "git",
         "url": "https://radicle.dpc.pw/zeY514sMfgDNMC8czs3C1V1MFsaH.git"
       },
       "original": {
-        "rev": "2fd90d484e90143c0e939c56ef81cbaedcbfb614",
+        "rev": "27b7932e989e8926bb06e13a0f4b80ecfe550204",
         "type": "git",
         "url": "https://radicle.dpc.pw/zeY514sMfgDNMC8czs3C1V1MFsaH.git"
       }
