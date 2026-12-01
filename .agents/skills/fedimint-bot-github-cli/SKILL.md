@@ -380,10 +380,15 @@ and use the next genuine complete delivery. Do not substitute a broader mark.
 Run this local task only as the canonical coordinator and only on an authentic
 notice from the configured `github-unread-diagnostics` Tau timer. Use the
 repository ID map in the coordinator prompt. Keep at most 20 open diagnostic
-tickets per repository. Before pulling, run a bounded search for open tickets
-with the exact marker `GitHub unread diagnostic: <repository ID>` in that
-repository's diagnostic collection. At capacity or if the count is uncertain,
-leave its samples for a later pass. Otherwise call `github_next_diagnostic`
+tickets per repository. Before applying that cap, search both the established
+repository collection, if any, and the root collection for open tickets with
+the exact marker `GitHub unread diagnostic: <repository ID>` (limit 21 per
+collection). Count unique qualified references across both collections. Verify
+each open ticket and reconcile missing or incorrectly classified references in
+the root `ACTIVE QUEUE` as blocked, awaiting runner operator review. Do this
+even when already at capacity. If a search is truncated, the count is uncertain,
+or a repair fails, stop pulling for the affected repository and report the local
+error through the papercut tool. If under the cap, call `github_next_diagnostic`
 with `{"repository_id": ID}` at most twice per repository per pass. Stop on
 `null`, error, or capacity. A `null` result proves neither that the inbox is
 empty nor that recorded work is complete.
@@ -395,8 +400,9 @@ hex digits. Valid reasons are `subject_unavailable` (404 or 410),
 `activity_limit` (observed and limit), and `exclusion_unproved`. Treat a mismatch
 as an operational error.
 
-Use `clank` to find the exact version key in open and closed tickets. Skip a
-closed match, including any queue update, and reuse an open match. If none exists,
+Use `clank` to find the exact version key in open and closed tickets in both
+collections above. Skip a closed match, including any queue update, and reuse
+an open match. If none exists,
 create one ticket in the repository's Clank collection (or the root collection if
 the repository has none). Record the repository marker above, repository name,
 thread ID, version key, reason, and what to recheck. Label the ticket itself
@@ -416,9 +422,10 @@ that need an operator decision; a missing sample is not grounds for closure.
 The runner operator owns these blocked cases. Recheck the individual thread
 under the authorized GitHub account and record the disposition: already
 cleared, tracked as genuine admitted work, or blocked on specific missing
-evidence. Close the diagnostic only after verifying it was cleared or after an
-authorized operator records an explicit disposition. The timer grants no
-authority to make that operator decision.
+evidence. Keep the diagnostic open and blocked while evidence is missing.
+Close it only after verifying clearance or after an authorized operator
+records a terminal disposition. The timer grants no authority to decide that
+disposition.
 
 ## Reactions and line comments
 

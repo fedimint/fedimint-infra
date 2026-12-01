@@ -140,6 +140,12 @@ this feature, arrange explicit operator cancellation of the persisted
 `github-unread-diagnostics` timer. Removing its preset alone does not cancel a
 timer in the resumed session.
 
+The notifier clears verified filtered versions on the first eligible poll without
+waking the coordinator. GitHub's per-thread mark-read endpoint has no supported
+version precondition. Even after the final recheck, a new mention can arrive
+before the write and be marked read without delivery. A longer quiet period
+would delay cleanup but would not eliminate that gap.
+
 For task policy, use
 [`fedimint-bot-maintainer-requests`](../.agents/skills/fedimint-bot-maintainer-requests/SKILL.md)
 and [`fedimint-bot-pull-request-review`](../.agents/skills/fedimint-bot-pull-request-review/SKILL.md).
