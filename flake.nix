@@ -110,12 +110,17 @@
         "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDRa93v8pzO+EXEH73odhh80VjkLVzPCaRw4K0sObdE9mbZqFB6k791Jm1cVQzHA+sCR4bnyOvA563ExLSGArw4IRxCZvZICSb8RI4QaIhCgf0NtwndKaBxnS2aWrJ/VKNmlZ4OsHMxrFtDRg0AHXBkj0H2O06bJ0+fiwiKdun1tqqi78qQPZkjaJoB227ipx3T0f9Oflj09iWVT3C0saaAiCtpa50ggjImom1FAwNF0gLhPGbSgUzsHzAndwexXWD5StAfWuePaapbQ0IIAY9ahlTKCXGSV0oS/IrBDjOfIaXoyzzgT4/xTz6dwie2g255mGTDn6k0CYkWX19H8xzT2TQ7e4ikNrXVdcRRRy4rd22MA75546RVD2mm36C0DnaUsnBUwymuQ02z33iTm8U7CZXQWpiKjwgqCtvs9zrsRx1YECHCw5ehUDt2nMw4ino42jthxV9bgQDQg/On7frBUXeKkd7L0UVfC71DW9AQQTvdHA2POpPhtoi7BznOeFMoVXxBMgJSgwGTH3ErY0zbvMLJNNROXby4rABmb7XTl5bav5DYD2lWzhcseN6a+/PgREyzllQxJqWQVQvA00JFuaNFLI7JeyIULUgyYuS5n/jEvmKKnzhwuGlHnIKF5UPViaF3WRiFSTop6taZNptBFWGBsG7eT8rTxb/FKtylVw== cardno:20_514_157"
       ];
 
-      adminKeys = dpcKeys ++ [
-        # elsirion
+      elsirionKeys = [
         "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC+t2YktQZWLbv2BmIkWv9G98L5nNwnsVGMszcbnTu3W25bp0CJ4MtBmvmagygfAd+td9dPe44assaU5XNk1+eK9CMx3X3LlkJ4sVr6EYDG+HrBiFSWSIGlYA6EblXXiCIzKh6i+dAM+c35YUZLBxfKaqaWEF1REiR7O1DQxH6TU3qCMStxY5PF1rtiLjVHPBTiWv41zynRRqfA5L+sE+/NYrZj6NIKL5p6zAhKwV8YRavVTOzGDr+Rn+10t907JHjydFK6LfKpUADr4c/XkMY8IRgKCZsBeu9C+N2y93CbyfPua5+s/6caO6wHNjBYi2599Ky84XBtVt/WUQtq5WwXAe97j6Z+3M8bEqUFLUQxQh4r1hOE9ApEUYY6T//wDvqPDVMsKTkMe8HiAjOZawjzjQWYutAjGjuug9efFoP9WJ39J3SfmTDUHo+4Pyf+2ntqUyp6SMmBu7eTHOw1a4kDaQvIltBcokdhMm12RNdTwCLMS0YvFiRcJmzuemiTw78="
-        # Bradley
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGP9AbqO9klB18SWLZcAzy88nqgkggyC4kjyaCCW8vDp l14-gen3"
       ];
+
+      adminKeys =
+        dpcKeys
+        ++ elsirionKeys
+        ++ [
+          # Bradley
+          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGP9AbqO9klB18SWLZcAzy88nqgkggyC4kjyaCCW8vDp l14-gen3"
+        ];
 
       adminKeysFedimintd = adminKeys ++ [
       ];
@@ -383,7 +388,26 @@
             }
           ];
         };
-        runner-02 = makeRunnerAmd { name = "runner-02"; };
+        runner-02 = makeRunnerAmd {
+          name = "runner-02";
+          extraModules = [
+            ./modules/guest-vm.nix
+            {
+              # elsirion's agent worker VM (docs/guest-vm.md): the slot only,
+              # its system is installed and managed over SSH.
+              services.guest-vm = {
+                enable = true;
+                name = "agent-host-01";
+                # Of 48 cores / 96 threads and 251 GiB.
+                cpus = 32;
+                memoryMib = 65536;
+                diskSizeGib = 500;
+                sshPort = 2222;
+                authorizedKeys = elsirionKeys;
+              };
+            }
+          ];
+        };
         # runner-03 = makeRunner { name = "runner-03"; };
         runner-04 = makeRunnerAmd {
           name = "runner-04";
@@ -436,17 +460,25 @@
               ];
             };
           };
-          checks = nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
-            tau-fedimint-bot-config = import ./tests/tau-fedimint-bot.nix {
-              inherit system nixpkgs agenix;
-              module = ./modules/tau-fedimint-bot.nix;
-              tauPackage = tauPackage system;
-              isolatePackage = inputs.isolate.packages.${system}.default;
-              ghBrokerPackage = inputs.gh-isolate.packages.${system}.default;
-              githubNotificationsPackage = inputs.tau.packages.${system}.tau-ext-github-standalone;
-              skillsSource = inputs.linked-specs-skills;
+          checks =
+            nixpkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+              tau-fedimint-bot-config = import ./tests/tau-fedimint-bot.nix {
+                inherit system nixpkgs agenix;
+                module = ./modules/tau-fedimint-bot.nix;
+                tauPackage = tauPackage system;
+                isolatePackage = inputs.isolate.packages.${system}.default;
+                ghBrokerPackage = inputs.gh-isolate.packages.${system}.default;
+                githubNotificationsPackage = inputs.tau.packages.${system}.tau-ext-github-standalone;
+                skillsSource = inputs.linked-specs-skills;
+              };
+            }
+            # Boots a VM inside a VM: x86_64 with nested KVM only.
+            // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
+              guest-vm = import ./tests/guest-vm.nix {
+                inherit system nixpkgs;
+                module = ./modules/guest-vm.nix;
+              };
             };
-          };
         }
       );
 }
