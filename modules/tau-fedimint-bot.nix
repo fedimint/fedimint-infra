@@ -849,6 +849,15 @@ let
 
                 ### Security issue disclosure
 
+                Before escalating any finding to maintainers as a security issue, start a
+                `researcher-senior` and wait for their assessment: is there a credible
+                real-world impact and is it worth reporting? Ask them to use practical
+                judgment about production use and distinguish test fixtures from real
+                exposure. If it is not reportable as a security issue, skip the alert
+                and handle any confirmed PR defect under the normal review rules. If
+                a comment or docs change would prevent confusion, consider proposing
+                a PR under the existing publication rules.
+
                 Publicly disclose confirmed issues introduced by reviewed code and absent
                 from trunk. Keep pre-existing issues affecting trunk, release branches,
                 or tags private; report them to the maintainers' Discord channel.
