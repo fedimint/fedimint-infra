@@ -196,10 +196,13 @@ let
               fire_if_missed: false,
               message: "Run the clank-grooming skill once."
             }
-          })
-          and (.agents.role_groups.coordinator.roles.coordinator.main_priority == 10)
-          and ([.agents.role_groups[].roles | to_entries[]
-            | select((.value.enable_tools // []) | index("github_mark_read"))] == [])
+           })
+           and (.agents.role_groups.coordinator.roles.coordinator.main_priority == 10)
+           and ((.profiles["fedimint-coordinator"].tool_policy.canonical_main_only // [])
+             | index("github_next_diagnostic") == null)
+           and ([.agents.role_groups[].roles | to_entries[]
+             | select((.value.enable_tools // [])
+               | index("github_mark_read") or index("github_next_diagnostic"))] == [])
         ' "$harness"
 
         # Exercise the generated recovery script's two admissions without a live

@@ -25,9 +25,30 @@ harness_protocol = {"major": 29, "minor": 1}
 notifier_protocol = {"major": 29, "minor": 1}
 
 with open(sys.argv[2], encoding="utf-8") as source:
-    config = json.load(source)["extensions"]["github-notifications"]["config"]
+    harness = json.load(source)
+config = harness["extensions"]["github-notifications"]["config"]
 
 assert config["filtered_unread_expiry_seconds"] == 1
+assert config["target"] == "canonical_main"
+assert config["diagnostic_triage"] is True
+assert {route["repository"]: route["repository_id"] for route in config["diagnostic_repositories"]} == {
+    "fedimint/fedimint": 369010411,
+    "fedimint/fedimint-sdk": 852387793,
+    "fedimint/fedimint-infra": 790854003,
+    "fedimint/fedimint-observer": 779649850,
+    "fedimint/fedimint.org": 515093199,
+}
+assert len(config["diagnostic_repositories"]) == len(config["repositories"])
+assert {route["repository"] for route in config["diagnostic_repositories"]} == set(config["repositories"])
+profile = harness["profiles"]["fedimint-coordinator"]
+assert "github-unread-diagnostics" in profile["timers"]
+assert "github_next_diagnostic" in profile["tool_policy"]["canonical_main_only"]
+assert [
+    (group, role)
+    for group, group_config in harness["agents"]["role_groups"].items()
+    for role, role_config in group_config.get("roles", {}).items()
+    if "github_next_diagnostic" in role_config.get("enable_tools", [])
+] == [("coordinator", "coordinator")]
 
 with subprocess.Popen(
     [sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0
@@ -53,7 +74,7 @@ with subprocess.Popen(
             process.stdin,
         )
         process.stdin.flush()
-        mark_read = None
+        tools = {}
         for _ in range(32):
             message = decoder.decode()
             assert message["message"] != "config_error", message
@@ -61,14 +82,16 @@ with subprocess.Popen(
                 event = message["payload"]["event"]
                 if event["event"] == "tool.registration_declared":
                     tool = event["payload"]["tool"]
-                    if tool.get("model_visible_name") == "github_mark_read":
-                        assert mark_read is None, message
-                        mark_read = tool
+                    name = tool.get("model_visible_name")
+                    if name in {"github_mark_read", "github_next_diagnostic"}:
+                        assert name not in tools, message
+                        tools[name] = tool
             if message["message"] == "ready":
                 break
         else:
             raise AssertionError("notifier did not declare readiness")
-        assert mark_read is not None, "notifier did not register github_mark_read"
+        assert set(tools) == {"github_mark_read", "github_next_diagnostic"}
+        mark_read = tools["github_mark_read"]
         assert mark_read["enabled_by_default"] is False, mark_read
         assert mark_read["parameters"] == {
             "type": "object",
@@ -76,6 +99,14 @@ with subprocess.Popen(
             "required": ["notification_id"],
             "additionalProperties": False,
         }, mark_read
+        diagnostic = tools["github_next_diagnostic"]
+        assert diagnostic["enabled_by_default"] is False, diagnostic
+        assert diagnostic["parameters"] == {
+            "type": "object",
+            "properties": {"repository_id": {"type": "integer", "minimum": 1}},
+            "required": ["repository_id"],
+            "additionalProperties": False,
+        }, diagnostic
     finally:
         process.kill()
         process.wait()
