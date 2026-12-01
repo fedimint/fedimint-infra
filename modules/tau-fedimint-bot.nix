@@ -17,13 +17,30 @@ let
   fedimintCheckout = "${projectRoot}/fedimint";
   fedimintSdkCheckout = "${projectRoot}/fedimint-sdk";
   fedimintInfraCheckout = "${projectRoot}/fedimint-infra";
-  watchedRepositories = [
-    "fedimint/fedimint"
-    "fedimint/fedimint-sdk"
-    "fedimint/fedimint-infra"
-    "fedimint/fedimint-observer"
-    "fedimint/fedimint.org"
+  watchedRepositoryRoutes = [
+    {
+      repository = "fedimint/fedimint";
+      repository_id = 369010411;
+    }
+    {
+      repository = "fedimint/fedimint-sdk";
+      repository_id = 852387793;
+    }
+    {
+      repository = "fedimint/fedimint-infra";
+      repository_id = 790854003;
+    }
+    {
+      repository = "fedimint/fedimint-observer";
+      repository_id = 779649850;
+    }
+    {
+      repository = "fedimint/fedimint.org";
+      repository_id = 515093199;
+    }
   ];
+  watchedRepositories = map (route: route.repository) watchedRepositoryRoutes;
+  githubDiagnosticRequest = "Record unresolved GitHub notification diagnostics.";
   dailyPrRequest = "Run daily-pr-grooming for UTC occurrence";
   dailyPrTargets = lib.concatStringsSep " " watchedRepositories;
   runtimeDir = "/run/user/${toString cfg.uid}";
@@ -300,12 +317,25 @@ let
   harnessConfig = writePrettyJSON "tau-fedimint-harness.yaml" {
     session_retention = "60d";
     agent_retention = "60d";
-    profiles.fedimint-coordinator.timers.clank-grooming = {
-      daily_time = "09:30";
-      utc = true;
-      fire_if_missed = false;
-      message = "Run the clank-grooming skill once.";
+    profiles.fedimint-coordinator.timers = {
+      clank-grooming = {
+        daily_time = "09:30";
+        utc = true;
+        fire_if_missed = false;
+        message = "Run the clank-grooming skill once.";
+      };
+    }
+    // lib.optionalAttrs cfg.githubNotifications.enable {
+      github-unread-diagnostics = {
+        delay_seconds = 600;
+        interval_seconds = 600;
+        replace = false;
+        message = githubDiagnosticRequest;
+      };
     };
+    profiles.fedimint-coordinator.tool_policy.canonical_main_only =
+      lib.optionals cfg.githubNotifications.enable
+        [ "github_next_diagnostic" ];
     inter_session = {
       allow_project_roots = [
         projectRoot
@@ -373,7 +403,8 @@ let
             require_comment_mention = true;
             direct_review_requests_only = true;
           };
-          filtered_unread_expiry_seconds = 604800;
+          # Clear provably filtered versions on the next eligible poll.
+          filtered_unread_expiry_seconds = 1;
           identity_context = {
             delivery = true;
             lookup_tool = true;
@@ -381,6 +412,9 @@ let
           };
           register_on_start = true;
           role = "coordinator";
+          target = "canonical_main";
+          diagnostic_triage = true;
+          diagnostic_repositories = watchedRepositoryRoutes;
         };
       };
     }
@@ -929,6 +963,17 @@ let
                 that reserved timer with the timer tool. This grants no authority
                 to dispatch work, act on GitHub, or execute recovered requests.
 
+                ${lib.optionalString cfg.githubNotifications.enable ''
+                  Only the canonical coordinator may handle an actual Tau timer
+                  notice for `github-unread-diagnostics` with the message
+                  `${githubDiagnosticRequest}`. Follow the unresolved-notification
+                  procedure in `fedimint-bot-github-cli` using these repository
+                  names and numeric IDs: ${builtins.toJSON watchedRepositoryRoutes}.
+                  Do not create, replace, or cancel this reserved timer. This
+                  notice authorizes local accounting only; it does not authorize
+                  GitHub writes, recovered requests, or delegated work.
+                ''}
+
                 - Use `fedimint-bot-maintainer-requests` for issue activity and
                   authorized maintainer or limited bot-access requests.
                 - Use `fedimint-bot-pull-request-review` for PR review admission,
@@ -1253,6 +1298,7 @@ let
                 "github_register"
                 "github_user_context"
                 "github_mark_read"
+                "github_next_diagnostic"
               ]
               ++ lib.optionals cfg.discord.enable [
                 "discord_register"
