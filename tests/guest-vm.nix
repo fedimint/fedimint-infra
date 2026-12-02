@@ -33,8 +33,7 @@ pkgs.testers.runNixOSTest {
       };
       services.openssh.enable = true;
       environment.systemPackages = [ pkgs.nftables ];
-      # As on the runners (hosts/runner/configuration.nix): without it dhcpcd
-      # configures each container's veth, which stalls connections under way.
+      # As on the runners (hosts/runner/configuration.nix).
       networking.dhcpcd.denyInterfaces = [
         "veth*"
         "docker*"
@@ -80,11 +79,14 @@ pkgs.testers.runNixOSTest {
     ''
       start_all()
 
-      client.succeed(
-          "install -m 0600 ${keys.snakeOilPrivateKey} /root/key"
-      )
+      for machine in [client, host]:
+          machine.succeed(
+              "install -m 0600 ${keys.snakeOilPrivateKey} /root/key"
+          )
       ssh = (
-          "ssh -p 2222 -i /root/key -o StrictHostKeyChecking=no "
+          # -n: left with the test driver's console as its stdin, ssh now and
+          # then never returns.
+          "ssh -n -p 2222 -i /root/key -o StrictHostKeyChecking=no "
           "-o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 "
           "-o ServerAliveInterval=5 -o ServerAliveCountMax=3 root@${hostIp} "
       )
@@ -94,6 +96,26 @@ pkgs.testers.runNixOSTest {
 
       def connects(address, port):
           return f"timeout 5 bash -c \"</dev/tcp/{address}/{port}\""
+
+      def diagnose():
+          print(host.execute(
+              "systemctl status guest-vm --no-pager | head -15; top -b -n1 | head -12; "
+              "tail -c 2000 ${state}/console.log; "
+              "timeout 20 ssh -n -i /root/key -o StrictHostKeyChecking=no "
+              "-o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 root@10.88.0.2 "
+              "'uptime; ps aux | grep -E \"sshd|bash|timeout\"' 2>&1"
+          )[1])
+          print(client.execute("timeout 20 " + guest("uptime") + " 2>&1; echo again=$?")[1])
+
+      def blocked(address, port):
+          # 124 is the guest's own timeout: a silent drop, not a refusal.
+          # The outer kill (137) turns a stalled session into a failure.
+          status, output = client.execute(
+              "timeout -s KILL 60 " + guest(connects(address, port)) + " 2>&1"
+          )
+          if status != 124:
+              diagnose()
+              raise Exception(f"guest to {address}:{port}: status {status}: {output}")
 
       def rule_count():
           return host.succeed("nft list ruleset | grep -c guestvm0").strip()
@@ -107,7 +129,7 @@ pkgs.testers.runNixOSTest {
           assert "installer" in client.succeed(guest("hostname"))
           # Without the key the server offers nothing but publickey.
           refused = client.fail(
-              "ssh -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "
+              "ssh -n -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "
               "-o BatchMode=yes -o PubkeyAuthentication=no root@${hostIp} true 2>&1"
           )
           assert "Permission denied (publickey)" in refused, refused
@@ -128,14 +150,14 @@ pkgs.testers.runNixOSTest {
       assert container.startswith("172."), container
 
       def drops():
-          # What the guest is denied is open to others, so a failure is a drop.
+          # What the guest is denied is open to others.
           client.succeed(connects("${hostIp}", 8080))
           client.succeed(connects("${hostIp}", 22))
           host.succeed(connects("10.88.0.2", 9000))
-          client.fail(guest(connects("${hostIp}", 8080)))
-          client.fail(guest(connects(container, 8080)))
-          client.fail(guest(connects("10.88.0.1", 22)))
-          client.fail(guest(connects("${hostIp}", 22)))
+          blocked("${hostIp}", 8080)
+          blocked(container, 8080)
+          blocked("10.88.0.1", 22)
+          blocked("${hostIp}", 22)
           host.succeed(connects("10.88.0.2", 22))
           host.fail("docker exec web sh -c 'echo | nc -w 5 10.88.0.2 22'")
           host.fail("docker exec web sh -c 'echo | nc -w 5 ${hostIp} 2222'")
