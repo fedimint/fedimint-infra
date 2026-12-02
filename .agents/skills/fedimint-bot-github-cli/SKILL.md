@@ -388,26 +388,34 @@ can also mark as read activity that arrives between that check and the PATCH.
 
 Count reports together only if their `Notification ID:` and `Delivery group:`
 headers match. Check the `Activity in notification: i/N` headers for a
-consistent count `N` and every ordinal from 1 through N. A redelivery can use
-a new group. Check completeness within one group; deduplicate work by
-notification version and activity. Before repeating an action, check for
-existing work or records.
+consistent count `N` and every ordinal from `1` through `N`. A redelivery can use
+a new group, so use these headers only to check completeness within a group.
+Before repeating work or an external action, look up the native `Activity ID:`
+in durable records, including completed work. Use that key across delivery
+groups and notification versions. For older records without an ID, verify the
+exact activity and its recorded outcome or handoff before reusing the record.
+An activity-specific URL can identify the event; a bare issue or PR URL needs
+matching event evidence such as the activity kind, numeric actor ID, and timestamp.
 
-Mark the version read only after you have handled each admitted sibling or
-verified that startup recovery can find and resume its remaining work. Use
-an existing Clank ticket if it covers the work; otherwise create one in the
-repository's Clank collection, or in `/home/tau-fedimint/fedimint` if the
-repository has no established collection. Record the repository, exact
-activity URLs, what remains to do, and enough context to recheck the scope
-and authority. Verify the ticket and its qualified reference in the root
-`ACTIVE QUEUE`, with blocked work labeled as such.
+Use Clank as the backlog for remaining work. Reuse an existing ticket if it
+covers the work; otherwise create one in the repository's Clank collection, or in
+`/home/tau-fedimint/fedimint` if the repository has no established collection.
+Record the repository, native activity IDs, exact activity URLs, what remains
+to do, and enough context to recheck the scope and authority. Verify the ticket
+and its qualified reference in the root `ACTIVE QUEUE`. Label blocked work
+as blocked.
 
 A policy denial or irrelevant activity can count as handled without a ticket.
 A reaction, in-session note, or delegation alone does not record a handoff.
 
+Once you verify that the group is complete and that you've handled each admitted
+sibling or verified its Clank handoff in `ACTIVE QUEUE`, call the checked
+`github_mark_read` tool promptly. Do this before dispatching or waiting on any
+queued work from that group.
+
 Leave the version unread if any siblings are missing or you cannot confirm
-how each sibling was handled or recorded. If the mark fails, leave it pending
-and use the next genuine complete delivery. Do not substitute a broader mark.
+how each sibling was handled or recorded. If the mark fails, leave the version
+pending and use the next genuine complete delivery. Do not substitute a broader mark.
 
 ### Unresolved notification diagnostics
 
