@@ -41,7 +41,12 @@ assert {route["repository"]: route["repository_id"] for route in config["diagnos
 assert len(config["diagnostic_repositories"]) == len(config["repositories"])
 assert {route["repository"] for route in config["diagnostic_repositories"]} == set(config["repositories"])
 profile = harness["profiles"]["fedimint-coordinator"]
-assert "github-unread-diagnostics" in profile["timers"]
+assert profile["timers"]["github-unread-diagnostics"] == {
+    "delay_seconds": 600,
+    "interval_seconds": 600,
+    "replace": False,
+    "message": "Record unresolved GitHub notification diagnostics.",
+}
 assert "github_next_diagnostic" in profile["tool_policy"]["canonical_main_only"]
 assert [
     (group, role)
@@ -103,7 +108,10 @@ with subprocess.Popen(
         assert diagnostic["enabled_by_default"] is False, diagnostic
         assert diagnostic["parameters"] == {
             "type": "object",
-            "properties": {"repository_id": {"type": "integer", "minimum": 1}},
+            "properties": {
+                "repository_id": {"type": "integer", "minimum": 1},
+                "pressure": {"type": "boolean", "enum": [True]},
+            },
             "required": ["repository_id"],
             "additionalProperties": False,
         }, diagnostic
