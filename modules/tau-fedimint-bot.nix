@@ -980,6 +980,9 @@ let
                   `${githubDiagnosticRequest}`. Follow the unresolved-notification
                   procedure in `fedimint-bot-github-cli` using these repository
                   names and numeric IDs: ${builtins.toJSON watchedRepositoryRoutes}.
+                  Pull pressure notices for every pinned repository before
+                  checking the separate version ticket caps. Keep pressure
+                  notices and pull errors local to the timer response.
                   Do not create, replace, or cancel this reserved timer. This
                   notice authorizes local accounting only; it does not authorize
                   GitHub writes, recovered requests, or delegated work.
