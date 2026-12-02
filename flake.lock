@@ -5180,16 +5180,17 @@
         "nixpkgs": "nixpkgs_16"
       },
       "locked": {
-        "lastModified": 1795499469,
-        "narHash": "sha256-Q/IeR1CNHSkAp/F9+Oh3vozGBiRF01YhFt1Nyw2BXmA=",
-        "ref": "refs/heads/main",
-        "rev": "9b9fad74c668cfe22fdab0a8cda67a80ece1d265",
-        "revCount": 73,
+        "lastModified": 1796172371,
+        "narHash": "sha256-qqduiWguw4RhGbVawWgIvXsBUrEbZYcpVQScqEcBEA8=",
+        "ref": "refs/namespaces/z6MkiksiCWT4LDhMQK75t6y3m2gj5iQPE1nhJfJuX1wd5Uef/refs/heads/backport/profile-queue-9b9fad74",
+        "rev": "659d9a878da580023b08cf369e245972448b82be",
+        "revCount": 74,
         "type": "git",
         "url": "https://radicle.dpc.pw/z3xEMWxFEWv7fKYLRhYVCpytsrcSd.git"
       },
       "original": {
-        "rev": "9b9fad74c668cfe22fdab0a8cda67a80ece1d265",
+        "ref": "refs/namespaces/z6MkiksiCWT4LDhMQK75t6y3m2gj5iQPE1nhJfJuX1wd5Uef/refs/heads/backport/profile-queue-9b9fad74",
+        "rev": "659d9a878da580023b08cf369e245972448b82be",
         "type": "git",
         "url": "https://radicle.dpc.pw/z3xEMWxFEWv7fKYLRhYVCpytsrcSd.git"
       }
