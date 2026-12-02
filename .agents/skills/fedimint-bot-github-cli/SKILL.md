@@ -351,6 +351,11 @@ another reviewer's feedback or an approval. Give the reason for withdrawal and
 include the full inspected head SHA. Dismissal neither approves the PR nor
 authorizes a merge.
 
+For a delivered GitHub activity, record the inspected head/base pair and review
+ID in its Clank ticket before dismissal. Record the post-dismissal comparison
+as a separate pending action. If you recover a dismissal receipt after an
+interruption, resume that comparison even though the write is complete.
+
 ```sh
 gh pr dismiss-own-review NUMBER -R fedimint/fedimint-observer --review-id ID --reason TEXT
 ```
@@ -360,11 +365,19 @@ reason of at most 512 UTF-8 bytes with no control characters. GitHub publishes
 it. The broker confirms the matching dismissal and exits silently on success.
 
 Verify `DISMISSED` on the review with the same ID and author, then recheck the
-PR head and base. If either moved, report the observed dismissal without making
-a claim about the new patch. If dismissal fails with a denial, report the reason
-and ask a target maintainer to dismiss the stale request. If the outcome is
-unclear, check the review state before reporting it. Do not retry an ambiguous
-submission.
+PR head and base. If either changed or you can't verify the pair, tell the
+receiving coordinator which review was dismissed, which pair you inspected, and
+what the post-write read showed. The coordinator must promptly notify a verified
+maintainer of the target repository through an authorized route. If the PR is
+still open, the coordinator must queue a fresh independent review of the current
+pair. Verify the pair again before reviewing. If you can't read it, keep the
+follow-up blocked. Record these follow-ups before completing the pending
+comparison, and keep the notification receipt and review handoff with the
+activity. Report the dismissal without applying the old result to the new patch
+or automatically restoring the old change request. If GitHub denies the
+dismissal, report the reason and ask a target maintainer to dismiss the stale
+request. If the outcome is unclear, check the review state before reporting it.
+Do not retry an ambiguous submission.
 
 ## Delivered GitHub notifications
 
@@ -397,21 +410,37 @@ exact activity and its recorded outcome or handoff before reusing the record.
 An activity-specific URL can identify the event; a bare issue or PR URL needs
 matching event evidence such as the activity kind, numeric actor ID, and timestamp.
 
-Use Clank as the backlog for remaining work. Reuse an existing ticket if it
-covers the work; otherwise create one in the repository's Clank collection, or in
-`/home/tau-fedimint/fedimint` if the repository has no established collection.
-Record the repository, native activity IDs, exact activity URLs, what remains
-to do, and enough context to recheck the scope and authority. Verify the ticket
-and its qualified reference in the root `ACTIVE QUEUE`. Label blocked work
-as blocked.
+Track pending work and external-write receipts in local Clank. Reuse a matching
+ticket or create one in the repository's collection. Use
+`/home/tau-fedimint/fedimint` if there is no established collection. Record the
+repository, native activity IDs, exact activity URLs, and enough context to
+recheck the scope and authority. For remaining work, record the next action,
+label blocked work as blocked, and verify the ticket and its qualified
+reference in the root `ACTIVE QUEUE` before dispatch.
 
-A policy denial or irrelevant activity can count as handled without a ticket.
-A reaction, in-session note, or delegation alone does not record a handoff.
+Before any external write triggered by an activity, including an inline reply or
+reaction, record and verify the pending write in Clank under that activity ID.
+Give each intended write a separate entry in the ticket with its operation, exact
+destination, and expected effect. The coordinator assigns one owner per write.
+A delegate must use the same record. Verify the result at the destination, then
+store and verify the receipt in Clank. For example, record the remote object's ID
+and URL or the state you observed after an update. Keep receipts searchable
+after closing the ticket.
 
-Once you verify that the group is complete and that you've handled each admitted
-sibling or verified its Clank handoff in `ACTIVE QUEUE`, call the checked
-`github_mark_read` tool promptly. Do this before dispatching or waiting on any
-queued work from that group.
+On recovery, use supported reads at the destination to reconcile each write
+that lacks a verified receipt. Match the exact operation and target, plus the bot
+author or expected state when applicable. If you verify the write, record the
+receipt. Retry only if the destination proves the write did not take effect and
+authority still applies. If the read is unavailable or incomplete, queue the
+unresolved reconciliation as blocked and do not retry.
+A decision that requires neither a write nor further work needs no ticket.
+
+Verify that the group is complete. For every admitted sibling, verify receipts
+for all completed writes and a Clank handoff in `ACTIVE QUEUE` for all remaining
+work, including any unresolved write reconciliation. A pure no-op needs neither.
+Then call the checked `github_mark_read` tool promptly, before dispatching or
+waiting on queued work from that group. This acknowledges the notification
+version; it is not a per-activity write and needs no Clank receipt.
 
 Leave the version unread if any siblings are missing or you cannot confirm
 how each sibling was handled or recorded. If the mark fails, leave the version

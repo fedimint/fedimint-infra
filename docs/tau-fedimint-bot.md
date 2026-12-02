@@ -156,8 +156,10 @@ would delay cleanup but would not eliminate that gap.
 For task policy, use
 [`fedimint-bot-maintainer-requests`](../.agents/skills/fedimint-bot-maintainer-requests/SKILL.md)
 and [`fedimint-bot-pull-request-review`](../.agents/skills/fedimint-bot-pull-request-review/SKILL.md).
-Write-capable infra requests require native `write` or `admin` on **infra itself**. The
-historical-contributor helper is not a substitute for that permission.
+To request write-capable work on `fedimint/fedimint-infra` through GitHub, the
+requester needs native `write` or `admin` on that repository. The
+historical-contributor helper cannot satisfy that requirement. The narrow
+operator CLI and Discord reply routes below have separate authorization checks.
 Repository access also does not prove that each dedicated token selects the
 repository; diagnose actual credential denials before changing scopes.
 
@@ -236,10 +238,10 @@ verifying that the checked replacement covers it. Standing permission does not
 extend to approving or merging the replacement.
 
 A genuine same-user `tau message` from an operator authorizes the bot to
-implement an explicitly requested fix in a managed repository and open a PR
-without separate approval. If the operator asks to keep the work local, the bot
-does not publish it. This route does not authorize unrelated work, ad hoc
-grooming passes, merges, or deployment.
+implement an explicitly requested fix in a managed repository, including
+`fedimint/fedimint-infra`, and open a PR without separate approval. The bot keeps
+the work local if the operator asks. This route
+does not authorize unrelated work, ad hoc grooming passes, merges, or deployment.
 
 In the allowlisted private Discord maintainer channel, an allowlisted maintainer
 can use Discord's native reply to follow up on a concrete issue the bot reported
@@ -247,11 +249,11 @@ on its own initiative. The bot must verify that the reply points to its original
 report or to a known reply it has already linked to that report. Keep the bot
 mention enabled so it receives the reply.
 
-That reply authorizes any follow-up within the scope of the reported issue,
-including investigating it, trying a different approach, opening a fix PR, or
-revising the bot's PR. The bot need not have asked a question and does not need
-separate approval for that follow-up. The bot still applies the existing checks
-for each operation, including disclosure, review, and merge rules.
+The reply authorizes only the requested work on the reported issue. The
+maintainer can ask for investigation, a different fix, a
+scoped fix PR in a managed repository (including `fedimint/fedimint-infra` for
+an infra report), or revisions to the bot's own PR. The bot need not have asked
+a question. Existing disclosure, review, merge, and deployment rules still apply.
 
 You can also clarify or resume an existing authorized task by replying to its
 message or naming the task or PR. The original scope still applies. For other
