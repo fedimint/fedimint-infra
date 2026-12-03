@@ -5158,16 +5158,16 @@
         "tau-ext-zulip": "tau-ext-zulip"
       },
       "locked": {
-        "lastModified": 1795734074,
-        "narHash": "sha256-p9A0jEmbkKbjGcM1BvbUl1o4rj7HIVA0BY95U0mhYv8=",
+        "lastModified": 1796269030,
+        "narHash": "sha256-WoUUXGbVg6qXdkYavud/hpYko+SsRinSbzU7WLcF69M=",
         "ref": "refs/heads/master",
-        "rev": "2e7c07eb2c61cac86a2117c33abc1f4653a8804c",
-        "revCount": 4068,
+        "rev": "d93424821b65fabbe8d55536f21a32a1eb3e2818",
+        "revCount": 4130,
         "type": "git",
         "url": "https://radicle.dpc.pw/z3ToHcxKefTYxZEoCoDXmddUkK3a4.git"
       },
       "original": {
-        "rev": "2e7c07eb2c61cac86a2117c33abc1f4653a8804c",
+        "rev": "d93424821b65fabbe8d55536f21a32a1eb3e2818",
         "type": "git",
         "url": "https://radicle.dpc.pw/z3ToHcxKefTYxZEoCoDXmddUkK3a4.git"
       }
