@@ -27,7 +27,7 @@
     };
 
     tau = {
-      url = "git+https://radicle.dpc.pw/z3ToHcxKefTYxZEoCoDXmddUkK3a4.git?rev=2e7c07eb2c61cac86a2117c33abc1f4653a8804c";
+      url = "git+https://radicle.dpc.pw/z3ToHcxKefTYxZEoCoDXmddUkK3a4.git?rev=d93424821b65fabbe8d55536f21a32a1eb3e2818";
       inputs.linked-specs-skills.follows = "linked-specs-skills";
       # Track published extension trunks independently of the Tau lock.
       # Queue-only backport: keep the live bot's existing Discord delivery timing.

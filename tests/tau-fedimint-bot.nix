@@ -625,7 +625,7 @@ let
       machine.succeed(
           tau + "dev send grooming-shell-test "
           + shlex.quote(
-              "!!core-shell set -eu; umask 077; "
+              "!core-shell set -eu; umask 077; "
               f"test ! -e {state}/ext/std-utils; "
               f"if mkdir {state}/papercut-grooming 2>/dev/null; then exit 1; fi; "
               f"mkdir -p {state}/ext/core-shell/papercut-grooming; "
