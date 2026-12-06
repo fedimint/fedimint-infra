@@ -7,8 +7,8 @@ advertise: true
 
 # Daily bot self-improvement
 
-Propose reviewed papercut fixes to `fedimint/fedimint-infra` and announce the PRs
-on Discord. Operators decide whether to merge and deploy.
+Propose reviewed papercut fixes to `fedimint/fedimint-infra`. Operators decide
+whether to merge and deploy.
 Scheduled delivery authorizes this workflow only: no self-merge, host deployment,
 service restart, credential or permission expansion, sandbox weakening, or
 arbitrary changes in other repositories. Only the coordinator reads and archives
@@ -78,9 +78,10 @@ once afterward and leave new arrivals for the next sweep.
 
 ## Announce and finish
 
-For created or substantively updated PRs, send one concise summary with full PR
-URLs through `discord_send` to `fedimint_maintainers`. Keep no-PR
-sweeps in Clank. Record the PR head and send result durably; reconcile uncertain
+Announce created or substantively updated PRs in `fedimint_maintainers` only if
+the finding warrants a proactive alert under the coordinator's report rules.
+Include full PR URLs. Keep other outcomes in Clank.
+Record the PR head and any send result durably; reconcile uncertain
 delivery with conversation history before retrying.
 
 Finish after recording coverage, the archive outcome, follow-ups, and

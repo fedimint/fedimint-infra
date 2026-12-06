@@ -243,11 +243,11 @@ implement an explicitly requested fix in a managed repository, including
 the work local if the operator asks. This route
 does not authorize unrelated work, ad hoc grooming passes, merges, or deployment.
 
-In the allowlisted private Discord maintainer channel, an allowlisted maintainer
-can use Discord's native reply to follow up on a concrete issue the bot reported
-on its own initiative. The bot must verify that the reply points to its original
-report or to a known reply it has already linked to that report. Keep the bot
-mention enabled so it receives the reply.
+In the private Discord maintainer channel, allowlisted maintainers can follow up
+on a bot report with an ordinary message. The bot uses the conversation to
+identify the report; maintainers don't need to use Discord's Reply button,
+mention the bot, or repost the report. Receiving ordinary messages in this
+channel requires Discord's Message Content Intent.
 
 The reply authorizes only the requested work on the reported issue. The
 maintainer can ask for investigation, a different fix, a
@@ -260,8 +260,9 @@ message or naming the task or PR. The original scope still applies. For other
 admitted Discord requests, the bot provides public read-only assistance in the
 same conversation.
 
-If a restart prevents verification of a reply to an old report, use an
-authorized request channel or reply to a fresh report from the bot.
+The coordinator records findings and dispositions in `.report-history.md` at the
+root of the bot's workdir, outside any Git checkout. It searches that file before
+escalating.
 
 The receive-only `alerts` route admits only the configured CI webhook in
 `#alerts`. The allowlist uses the numeric webhook ID, not a display name or
