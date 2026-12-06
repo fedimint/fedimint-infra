@@ -32,7 +32,7 @@
       # Track published extension trunks independently of the Tau lock.
       # Queue-only backport: keep the live bot's existing Discord delivery timing.
       inputs.tau-ext-discord.url = "git+https://radicle.dpc.pw/z3xEMWxFEWv7fKYLRhYVCpytsrcSd.git?ref=refs/namespaces/z6MkiksiCWT4LDhMQK75t6y3m2gj5iQPE1nhJfJuX1wd5Uef/refs/heads/backport/profile-queue-9b9fad74&rev=659d9a878da580023b08cf369e245972448b82be";
-      inputs.tau-ext-github-standalone.url = "git+https://iris.radicle.network/zeY514sMfgDNMC8czs3C1V1MFsaH.git?rev=89e4bd5a004f3b28fe57bfaef3954096bdfef17d";
+      inputs.tau-ext-github-standalone.url = "git+https://iris.radicle.network/zeY514sMfgDNMC8czs3C1V1MFsaH.git?rev=e485ade6d3af226d31dd0e226e1dd1c84df9aa5e";
       inputs.tau-ext-pim.url = "git+https://radicle.dpc.pw/z4FCuiVzFns5iTquhsYCntZyVWCqi.git?rev=b51120b7cfef603e5aa3c0cc99cc5809779b9633";
       inputs.tau-ext-rhai.url = "git+https://radicle.dpc.pw/z5RLeoLpNH8Wuba64rZ63u61RkQp.git?rev=159c97766233ef753e501ad16b6009979a9e8477";
       inputs.tau-ext-rostra.url = "git+https://radicle.dpc.pw/z4LrrRivcgNjJii5wzbjTvA8ttt6o.git?rev=5c59e1fdc6eb727c4fb5b92373624077784a592c";
