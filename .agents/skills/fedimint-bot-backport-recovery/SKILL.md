@@ -28,9 +28,8 @@ step inputs, even if the backport job was green. Neither a failed job nor a
 new issue establishes that a target failed. Recover only targets in the helper's
 `failed_targets` that still carry the request label. If the run is still active
 after the helper's bounded wait, record a pending task and check the run again
-before escalating. If you can't verify the failure, including when the whole
-job fails without target results, report the blocker privately once with links
-to the source PR and run.
+before escalating. If you can't verify the failure, record the blocker with
+links to the source PR and run.
 Never fall back to the alert contents or bypass the broker.
 
 Queue the verified targets under the coordinator's existing one-engineer-per-repo
@@ -93,10 +92,10 @@ not close a tracking issue as part of recovery.
 
 Verify the resulting PR's head and base through GitHub. If you're unsure
 whether a push or PR creation succeeded, check remote state first. If it's
-still unclear, leave a durable checkpoint and ask for help. Do not retry while
+still unclear, leave a durable checkpoint. Do not retry while
 the outcome is unclear.
 Record the source and target, evidence links, and verified outcome in Clank.
 Use that record to skip completed work and avoid notifying maintainers again
-about an unchanged blocker. For blockers that need human action, notify the
-configured private maintainer channel once with the exact target, evidence
-links, and the decision or input you need.
+about an unchanged blocker. If a blocker meets the coordinator's threshold for
+a proactive finding alert, notify the private maintainer channel once with the
+exact target, evidence links, and the decision or input you need.
