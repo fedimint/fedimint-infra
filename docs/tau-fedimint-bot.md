@@ -133,19 +133,19 @@ must target the bot. Repository watch subscriptions persist after the notifier
 stops. Notification admission and permission lookup are separate from outbound
 broker authority.
 
-On each genuine ten-minute timer firing, the canonical coordinator asks the
-notifier once per pinned repository for a coalesced pressure notice. It does
-this before checking Clank ticket caps, even if a cap blocks version sampling.
+When the hourly timer fires, the canonical coordinator asks the notifier once
+per pinned repository for a coalesced pressure notice. It does this before
+checking Clank ticket caps, even if a cap blocks version sampling.
 For each validated notice, the coordinator adds one short line about a past
 pass to the local timer response. The pull does not call GitHub, and the
 coordinator sends no separate alert and opens no ticket for the notice.
 
 The coordinator separately pulls sampled unread versions and records blocked
 cases in local Clank. The runner operator resolves those cases; diagnostic
-records cannot mark GitHub threads read. When disabling this feature, arrange
-explicit operator cancellation of the persisted
-`github-unread-diagnostics` timer. Removing its preset alone does not cancel a
-timer in the resumed session.
+records grant no authority to mark GitHub threads as read. When the session
+resumes, the hourly preset replaces the same persisted timer and restarts the
+initial one-hour delay. To disable diagnostics, remove the preset and have the
+operator explicitly cancel the persisted `github-unread-diagnostics` timer.
 
 The notifier clears verified filtered versions on the first eligible poll without
 waking the coordinator. GitHub's per-thread mark-read endpoint has no supported

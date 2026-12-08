@@ -327,9 +327,10 @@ let
     }
     // lib.optionalAttrs cfg.githubNotifications.enable {
       github-unread-diagnostics = {
-        delay_seconds = 600;
-        interval_seconds = 600;
-        replace = false;
+        delay_seconds = 3600;
+        interval_seconds = 3600;
+        # Replace the persisted timer when the coordinator resumes.
+        replace = true;
         message = githubDiagnosticRequest;
       };
     };
