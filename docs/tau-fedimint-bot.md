@@ -401,11 +401,60 @@ follow the debugging skill for live checks.
 Synthetic missing-token broker tests check accepted grammar and denied neighboring
 forms; they do not verify live GitHub permissions or token scopes.
 
-When upgrading Tau's persistent-state format, stop writers and retain a
-consistent private backup of the **complete** state, including journals,
-artifacts, extension state, and repository/Clank recovery data. Retain the old
-closure too. A NixOS rollback alone cannot undo a data-format upgrade or external
-side effects; restore compatible state and reconcile those effects.
+## Upgrade persistent Tau state
+
+Before upgrading Tau's persistent-state format, stop all writers and take a
+consistent private backup of the **complete** state: journals, artifacts,
+extension state, and recovery data for repositories and Clank. Keep the old
+system closure. To roll back, restore the matching state and reconcile external
+effects as well as rolling back NixOS.
+
+### Same-major upgrade that rejects old journals
+
+Tau `d934248` and `5bcbbd9` both use wire major 29. The old harness did not
+record a writer project in agent journal entries; the new harness rejects
+entries without one. `--reset-incompatible-session` does not reset this
+session. The launcher still opens the fixed `tau-fedimint-bot` session. Keep
+the same service ID for the cutover.
+
+1. Get operator approval for a fresh coordinator. Through the authenticated
+   operator channel, ask the running coordinator to stop taking new work,
+   finish active work, and reconcile Clank tickets, external-write receipts,
+   and the root `ACTIVE QUEUE`. Wait for the coordinator to confirm the drain.
+   Pause the cutover if any started work still needs a decision.
+2. Record the old service incarnation, NixOS generation, and system closure.
+   Keep the generation and closure available for rollback. Stop the bot and
+   all other writers to Tau state. Verify that the bot is inactive and has no
+   main PID, then take the complete private backup before moving the session.
+3. Move only `/home/tau-fedimint/.local/state/tau/sessions/tau-fedimint-bot`
+   to a private archive outside the `sessions` directory, on the same
+   filesystem. Preserve ownership and permissions. This frees the fixed name
+   while preserving session history and leaving shared agent journals,
+   extension state, repositories, and Clank data in place. On December 9, 2026,
+   the old session was deleted with separate operator approval for that cutover.
+   For future cutovers, archive the session as described above; deleting it
+   leaves the backup as the only way to restore it.
+4. Apply with `just apply-runner "01"` and confirm the new generation is active.
+   If activation leaves the bot inactive, start `tau-fedimint-bot.service`.
+   Verify the Tau version, extension startup, and one fresh canonical
+   coordinator in `tau-fedimint-bot`. Use the durable queue and read-only
+   checks to confirm that startup recovery reconciled pending tasks, blocked
+   tickets, and receipts. The new coordinator will not resume the old
+   conversation or its in-flight work.
+
+To roll back, drain the new coordinator if available, stop all writers, and
+preserve the new state and any new external-write receipts. NixOS activation
+can start units even if you stopped them before switching. Inhibit starts of
+the bot, startup recovery, and scheduled writers across the switch and restore.
+Reactivate the retained NixOS generation and restore its matching Tau state
+from the pre-cutover backup, including the saved session at its fixed name.
+Keep old and new journals separate. Reconcile work and external effects since
+the backup without overwriting newer receipts. Once the previous closure and
+its matching state are both in place, allow the bot and its recovery unit to
+start. Verify the restored session before re-enabling scheduled work and
+resuming dispatch.
+
+### Wire 28 to 29
 
 Before stopping the bot for the wire 28 to 29 upgrade, get operator approval
 for a new coordinator and save a handoff for the old coordinator's unfinished
