@@ -21,8 +21,8 @@ signal.alarm(30)
 
 # Match the locked Tau harness and GitHub extension protocol versions. A
 # compatible extension may use an older minor of the same wire major.
-harness_protocol = {"major": 29, "minor": 1}
-notifier_protocol = {"major": 29, "minor": 1}
+harness_protocol = {"major": 29, "minor": 26}
+notifier_protocol = {"major": 29, "minor": 24}
 
 with open(sys.argv[2], encoding="utf-8") as source:
     harness = json.load(source)
