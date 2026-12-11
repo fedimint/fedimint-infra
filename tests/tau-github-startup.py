@@ -42,9 +42,9 @@ assert len(config["diagnostic_repositories"]) == len(config["repositories"])
 assert {route["repository"] for route in config["diagnostic_repositories"]} == set(config["repositories"])
 profile = harness["profiles"]["fedimint-coordinator"]
 assert profile["timers"]["github-unread-diagnostics"] == {
-    "delay_seconds": 600,
-    "interval_seconds": 600,
-    "replace": False,
+    "delay_seconds": 3600,
+    "interval_seconds": 3600,
+    "replace": True,
     "message": "Record unresolved GitHub notification diagnostics.",
 }
 assert "github_next_diagnostic" in profile["tool_policy"]["canonical_main_only"]
