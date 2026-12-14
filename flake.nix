@@ -317,6 +317,14 @@
           extraModules = [
             ./modules/tau-fedimint-bot.nix
             {
+              # Leave headroom for the bot and runner services when Nix builds
+              # compete for this host's 251 GiB of usable RAM.
+              nix.settings.cores = 16;
+              systemd.services.nix-daemon.serviceConfig = {
+                MemoryHigh = "160G";
+                MemoryMax = "192G";
+              };
+
               services.tau-fedimint-bot = {
                 enable = true;
                 weeklySummary = {
