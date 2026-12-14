@@ -540,6 +540,15 @@ let
             continue the primary task when safe.
 
 
+            # Fedimint workspace coverage builds
+
+            When building Fedimint's `workspaceCov`, `workspaceDepsCov`,
+            or a target that builds either transitively, invoke `nix build --cores 8`
+            (or use a smaller positive value). Prefer lower peak resource use
+            over faster coverage results. This is a per-build hint for compile
+            parallelism, not a host-wide limit.
+
+
             # Browser tools
 
             `agent-browser` is installed with Chromium for web navigation and
