@@ -41,7 +41,10 @@ crash between those commits can prevent the prompt from running on any later
 startup for that session generation. Neither readiness nor a skipped-bootstrap
 log line proves that recovery ran. Recovery reconciles local work and Clank
 with current remote state. Coordinate deployments around active work because
-a restart can interrupt tools.
+a restart can interrupt tools. A prompt-only edit changes the launcher's
+store path, so activation can restart the service. Follow the usual drain
+procedure. An unchanged bootstrap ID still suppresses repeat admission in
+the same session generation.
 
 The coordinator's native `clank-grooming` timer runs at 09:30 UTC daily.
 It does not replay missed occurrences on restart. The installed skill
@@ -461,11 +464,93 @@ work and resuming dispatch.
 
 ### Wire 29 to 30
 
-The launcher resets the selected wire-29 session on startup. Get operator
-approval and take a private backup before deploying. Use the usual deployment
-procedure, then verify that Tau creates a fresh canonical coordinator and
-admits the recovery prompt. Do not edit the old journal markers or manually
-remove repository, ticket, or extension state.
+Use this procedure to upgrade runner-01 from `5bcbbd9` (wire 29) to
+`b03ef2e` (wire 30.3). Leave the session in place: the launcher detaches the
+incompatible session and starts a fresh coordinator under the same session
+name. The new coordinator does not resume the old conversation, timers, or
+in-flight work.
+
+#### Before the switch
+
+1. Get operator approval for a fresh coordinator. Drain dispatch, in-flight
+   mutations, and detached writers, following the drain and handoff steps
+   above. If the old coordinator is unresponsive, record what could not be
+   confirmed and get operator approval before proceeding. Do not
+   assume interrupted external writes failed.
+2. Record the generation and closure. Stop the bot, its old recovery unit,
+   the scheduled writers, and any other harnesses or tools sharing its state.
+   Prevent starts and respawns until you finish the backup and prepare the
+   registry. Back up all of `/home/tau-fedimint/.local/state/tau` and restrict
+   access to the owner. This includes file-backed provider credentials
+   (`secrets/ext/`), the shared blob store, and retention metadata. Include any
+   configured alternate roots and keep the recovery data for repositories and
+   Clank. Preserve
+   ownership and permissions; do not print credentials. Wire 30 may convert
+   these shared records to CBOR as it uses them, and wire 29 cannot read
+   the converted records.
+3. Clear the obsolete directory-lock registry before starting wire 30.
+   The filesystem backend changes from JSON to CBOR but keeps the filename
+   `registry.json`. The automatic session reset does not touch it; a format
+   mismatch can stop core-shell during configuration. On runner-01, the default
+   is `/run/user/$(id -u tau-fedimint)/tau/ext-shell-dir-locks`. Check for any
+   `dir_lock.state_dir` override. With every shell instance sharing that
+   directory stopped and respawns inhibited, verify that no process holds a
+   lease in `instances/*.lock` (a nonblocking exclusive `flock` on each
+   existing lease must succeed). Archive only `registry.json` if present.
+   Leave `registry.lock` and the rest of the runtime directory in place.
+   Never clear a live registry.
+
+#### Start and verify
+
+Apply with `just apply-runner "01"` and allow only the new version to start
+against these stores. Follow the [debugging skill's post-deployment checks](../.agents/skills/fedimint-tau-bot-papercuts-debugging/SKILL.md#post-deployment-check):
+check the generation and service incarnation, extensions, and the single
+fresh canonical coordinator. Check successful directory-lock acquisition and
+release during authorized work or an approved local check against a scratch
+directory. Successful shell configuration alone does not prove acquisition.
+
+Spend the first five minutes on read-only checks for the current startup and
+coordinator: find `bootstrap admitted` for
+`fedimint-startup-recovery` in the service journal and correlate it with the
+durable recovery prompt and its turn in the coordinator's trace. Use the
+content-free trace first for turn and tool progress; inspect only relevant
+semantic history if needed to identify the prompt or outcome.
+
+- **Complete:** The recovery turn finished, and the operator can confirm
+  from Clank's active queue, tickets, local work, and external-write receipts
+  or current remote state that unfinished work and pending external effects
+  were reconciled. A provider or tool terminal event is not enough on its own.
+- **Pending:** The prompt is durably queued or its turn is still progressing,
+  but reconciliation is not yet confirmed. Continue read-only observation or
+  hand off the remaining checks when the window ends.
+- **Unknown:** No durable admission is visible by the deadline, the turn
+  failed or stopped progressing, or its outcome cannot be confirmed.
+  Readiness and `bootstrap already present; skipped` are not proof of
+  execution: the marker can commit before the prompt does.
+
+For pending or unknown recovery at the deadline, hand the operator the
+generation, service start time, session/coordinator IDs, evidence seen, and
+unresolved tickets or external writes. Do not automatically restart, reset,
+or resend the prompt. Confirm reconciliation with the operator before
+resuming normal dispatch. This is an operator check; daemon readiness does
+not hold incoming work behind a recovery gate.
+
+#### Roll back
+
+Pause dispatch and drain in-flight mutations and detached writers before
+stopping the shells. If you cannot confirm the drain, hand unresolved work to
+the operator for a decision as on upgrade. Stop the new writers and inhibit
+starts across the generation switch. Preserve the wire-30 state roots and any
+newer external-write receipts. Restore the matching wire-29 roots from backup,
+including the session, provider credentials, and shared blobs, without merging
+them with wire-30 state. With all shell instances stopped and no live leases,
+archive the CBOR `registry.json` if present; keep
+`registry.lock`. Do not copy the old registry back into service. Start only
+the old closure after its matching state is in place, and verify the restored
+session and lock acquisition. An OAuth refresh token may have rotated since
+the backup; reauthenticate if needed and verify model access. Reconcile
+post-backup work and external writes before re-enabling scheduled work or
+resuming normal dispatch.
 
 ### Wire 28 to 29
 
