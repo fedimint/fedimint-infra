@@ -174,8 +174,8 @@ let
   '';
   gitSshCommand = "${pkgs.openssh}/bin/ssh -F ${home}/.ssh/config";
   bootstrapPrompt = pkgs.writeText "tau-fedimint-bootstrap-prompt" ''
-    The coordinator service was restarted, and you are starting in a new
-    session. Recover work that may have been in progress: inspect the bot's
+    This is the coordinator's startup recovery check.
+    Recover work that may have been in progress: inspect the bot's
     open Clank `ACTIVE QUEUE` and active tickets, then reconcile them with
     existing local repository work and the current state of the relevant
     GitHub issues, pull requests, reviews, and checks.
@@ -1655,30 +1655,9 @@ let
         serve \
         --session tau-fedimint-bot \
         --create-or-existing \
-        --reset-incompatible-session
-  '';
-  recoverBot = pkgs.writeShellScript "tau-fedimint-recover" ''
-    set -euo pipefail
-    # Read-only readiness checks may repeat. Recovery admission must not: a
-    # failed/disconnected CLI may already have committed the message.
-    deadline=$((SECONDS + 60))
-    while [ "$SECONDS" -lt "$deadline" ]; do
-      # A successful exact-session roster RPC proves the listener is ready;
-      # discovery files alone can appear before it accepts requests.
-      if roster=$(${cfg.tauPackage}/bin/tau agent list --all tau-fedimint-bot); then
-        # Empty means there is no current or historical agent to recover in
-        # this session. A nonempty roster (including unavailable rows) is
-        # never permission to inject a second bootstrap into resumed work.
-        if [ -n "$roster" ]; then
-          echo "Tau session already has agent state; startup recovery skipped"
-          exit 0
-        fi
-        exec ${cfg.tauPackage}/bin/tau message '&tau-fedimint-bot' < ${bootstrapPrompt}
-      fi
-      ${pkgs.coreutils}/bin/sleep 0.5
-    done
-    echo "Tau session readiness timed out; recovery was not sent" >&2
-    exit 1
+        --reset-incompatible-session \
+        --bootstrap-id fedimint-startup-recovery \
+        --bootstrap-prompt-file ${bootstrapPrompt}
   '';
 
   weeklySummaryUnits =
@@ -2373,41 +2352,6 @@ in
         Restart = "no";
         WorkingDirectory = home;
         UMask = "0077";
-      };
-    };
-
-    # Keep admission separate from the restarting daemon. A failed/ambiguous
-    # delivery must stay visible rather than restart Tau and silently resend.
-    systemd.services.tau-fedimint-recovery = {
-      description = "Admit startup recovery to the canonical Tau coordinator";
-      # Prompt-only activation must not resend in the current incarnation.
-      # PartOf still consumes the new command on the next daemon restart.
-      restartIfChanged = false;
-      wantedBy = [ "tau-fedimint-bot.service" ];
-      after = [ "tau-fedimint-bot.service" ];
-      partOf = [ "tau-fedimint-bot.service" ];
-      environment = {
-        HOME = home;
-        XDG_CONFIG_HOME = "${home}/.config";
-        XDG_STATE_HOME = "${home}/.local/state";
-        XDG_CACHE_HOME = "${home}/.cache";
-        XDG_RUNTIME_DIR = runtimeDir;
-      };
-      serviceConfig = {
-        User = user;
-        Group = user;
-        Type = "oneshot";
-        ExecStart = recoverBot;
-        RemainAfterExit = true;
-        Restart = "no";
-        TimeoutStartSec = "90s";
-        WorkingDirectory = projectRoot;
-        UMask = "0077";
-        UnsetEnvironment = [
-          "TAU_MODEL_ALIASES"
-          "TAU_PROFILE"
-          "TAU_PROVIDER_ALIASES"
-        ];
       };
     };
 

@@ -114,7 +114,6 @@ let
           ${backportEvidencePackage}/bin/tau-backport-evidence
         touch "$out"
       '';
-  recoveryStart = disabled.config.systemd.services.tau-fedimint-recovery.serviceConfig.ExecStart;
   notificationsEnabled = disabled.extendModules {
     modules = [
       {
@@ -206,27 +205,6 @@ let
                | index("github_mark_read") or index("github_next_diagnostic"))] == [])
         ' "$harness"
 
-        # Exercise the generated recovery script's two admissions without a live
-        # Tau instance, model request or timer. The stub fails on any other RPC.
-        sed "s|${tauPackage}/bin/tau|$PWD/tau-stub|g" ${recoveryStart} > recovery
-        cat > tau-stub <<'SH'
-        #!${pkgs.runtimeShell}
-        set -eu
-        case "$*" in
-          'agent list --all tau-fedimint-bot') cat roster ;;
-          'message &tau-fedimint-bot') cat >> admitted ;;
-          *) exit 2 ;;
-        esac
-        SH
-        chmod +x recovery tau-stub
-        : > roster
-        ./recovery
-        grep -F 'Recover work that may have been in progress' admitted
-        cp admitted first-admission
-        printf '%s\n' 'coordinator retained (including unavailable historical state)' > roster
-        ./recovery
-        cmp first-admission admitted
-
         # The daily unit submits one dated task to the existing coordinator.
         # Compare its scope with the notifier's actual rendered configuration.
         harness=$(grep -Eo '/nix/store/[^ ]+-tau-fedimint-harness.yaml' ${notificationsStart})
@@ -237,6 +215,13 @@ let
         ' "$harness"
         repos=$(jq -er '.extensions["github-notifications"].config.repositories | join(" ")' "$harness")
         sed "s|${tauPackage}/bin/tau|$PWD/tau-stub|g" ${dailyPrStart} > daily
+        cat > tau-stub <<'SH'
+        #!${pkgs.runtimeShell}
+        set -eu
+        test "$*" = 'message &tau-fedimint-bot'
+        cat >> admitted
+        SH
+        chmod +x tau-stub
         : > admitted
         before=$(date -u +%F)
         ${pkgs.runtimeShell} daily
@@ -584,9 +569,13 @@ let
           )
       machine.succeed(
           "test -f /home/tau-fedimint/.local/state/tau/sessions/tau-fedimint-bot/keep\n"
-          "tr '\\000' '\\n' </home/tau-fedimint/start.argv | tail -7 > /tmp/tau-serve-args\n"
+          "tr '\\000' '\\n' </home/tau-fedimint/start.argv | tail -11 > /tmp/tau-serve-args\n"
+          "bootstrap=$(tail -1 /tmp/tau-serve-args)\n"
+          "grep -F 'Recover work that may have been in progress' \"$bootstrap\"\n"
           "printf '%s\\n' --profile fedimint-coordinator serve --session tau-fedimint-bot "
-          "--create-or-existing --reset-incompatible-session | cmp - /tmp/tau-serve-args\n"
+          "--create-or-existing --reset-incompatible-session "
+          "--bootstrap-id fedimint-startup-recovery --bootstrap-prompt-file \"$bootstrap\" "
+          "| cmp - /tmp/tau-serve-args\n"
           "test \"$(cat /home/tau-fedimint/fedimint/fedimint-infra/unfinished)\" = preserve\n"
           "test \"$(runuser -u tau-fedimint -- git -C "
           "/home/tau-fedimint/fedimint/fedimint-infra remote get-url origin)\" = "
@@ -597,6 +586,7 @@ let
       )
       # Use the real supervised shell, not just the outer isolate: hidden Tau
       # state must remain hidden while private grooming bookkeeping is writable.
+      # The shell fixture has no provider credentials, so leave it mainless.
       bot_env = (
           "env HOME=/home/tau-fedimint "
           "PATH=/run/current-system/sw/bin:/etc/profiles/per-user/tau-fedimint/bin "
@@ -612,7 +602,8 @@ let
           "runuser -u tau-fedimint -- mkdir -p " + state + "/ext/std-utils\n"
           "systemd-run --unit=tau-grooming-shell-test --uid=tau-fedimint "
           "--property=WorkingDirectory=/home/tau-fedimint/fedimint "
-          + bot_env + "${tauPackage}/bin/tau serve "
+          + bot_env + "${tauPackage}/bin/tau "
+          "--harness-config=agents.role_groups.coordinator.roles.coordinator.main_priority=null serve "
           "--session grooming-shell-test --create --mirror-extension-stderr"
       )
       try:

@@ -30,14 +30,18 @@ creates it if absent and resets it only for a recognized legacy or older
 journal protocol. Malformed or locked state and newer journal protocol majors
 fail without resetting.
 
-`tau-fedimint-recovery.service` waits for a successful read-only roster request.
-It sends one recovery instruction through the bare-session route only if the
-session has no current or historical agents. The request creates the canonical
-coordinator; a retained coordinator keeps its identity and does not receive
-another bootstrap. Recovery reconciles local work and Clank with current remote
-state. An acknowledgment does not mean recovery is finished. The unit
-does not retry an uncertain send; inspect the existing session before resending.
-Coordinate deployments around active work: restarting can interrupt tools.
+Tau prepares the canonical coordinator before reporting readiness. The launcher
+passes the recovery prompt and the stable bootstrap ID `fedimint-startup-recovery`
+to `tau serve`. Tau admits the prompt at most once per session generation. If
+a compatible retained session has not recorded this ID, its existing
+coordinator can receive the prompt.
+
+Tau commits the suppression marker before it commits the prompt transition. A
+crash between those commits can prevent the prompt from running on any later
+startup for that session generation. Neither readiness nor a skipped-bootstrap
+log line proves that recovery ran. Recovery reconciles local work and Clank
+with current remote state. Coordinate deployments around active work because
+a restart can interrupt tools.
 
 The coordinator's native `clank-grooming` timer runs at 09:30 UTC daily.
 It does not replay missed occurrences on restart. The installed skill
@@ -67,7 +71,7 @@ bot-namespace loopback, shared with other bot tasks.
 
 ## Bot network and service lifecycle
 
-The bot, SSH agent, and startup recovery are system services running as
+The bot and SSH agent are system services running as
 `tau-fedimint`, not user services. The bot enters `/run/netns/tau-fedimint`
 before its launcher invokes isolate. Ordinary shells, tests, extensions, and the
 GitHub broker inherit this namespace. Their TCP/UDP binds do not collide with
@@ -89,12 +93,13 @@ host stub's usual path, so the sandbox's `/etc/resolv.conf` symlink still works.
 DHCP resolver updates remain the host resolver's responsibility.
 
 Stopping the network unit stops the bot before deleting the namespace.
-Restarting it also restarts the bot and checks whether recovery is needed. A bot restart
-alone keeps the namespace. The lingering user manager continues to own
-`/run/user/<uid>`; the system SSH-agent unit waits for it and retires any legacy
-user bot/recovery/SSH-agent units before creating its socket. Scheduled delivery
-units remain user services and use filesystem Unix sockets, as do host-side
-`tau message` and `tau attach`. They need no network-namespace entry.
+Restarting the network unit also restarts the bot. Restarting the bot on its own
+keeps the namespace. The lingering user manager still owns `/run/user/<uid>`.
+Before creating its socket, the system SSH-agent unit waits for the user manager
+and retires any legacy user units for the bot, recovery, and SSH agent.
+Scheduled delivery units remain user services and use filesystem Unix sockets,
+as do host-side `tau message` and `tau attach`. They need no network-namespace
+entry.
 
 An SSH login uses the host network. `tau-fedimint-sandbox` refuses to
 run outside the bot namespace; it does not grant namespace-entry privileges.
@@ -445,21 +450,29 @@ the same service ID for the cutover.
 To roll back, drain the new coordinator if available, stop all writers, and
 preserve the new state and any new external-write receipts. NixOS activation
 can start units even if you stopped them before switching. Inhibit starts of
-the bot, startup recovery, and scheduled writers across the switch and restore.
+the bot and scheduled writers across the switch and restore.
 Reactivate the retained NixOS generation and restore its matching Tau state
 from the pre-cutover backup, including the saved session at its fixed name.
 Keep old and new journals separate. Reconcile work and external effects since
-the backup without overwriting newer receipts. Once the previous closure and
-its matching state are both in place, allow the bot and its recovery unit to
-start. Verify the restored session before re-enabling scheduled work and
-resuming dispatch.
+the backup without overwriting newer receipts. After restoring the previous
+closure and its matching state, allow the bot and any recovery unit from that
+generation to start. Verify the restored session before re-enabling scheduled
+work and resuming dispatch.
+
+### Wire 29 to 30
+
+The launcher resets the selected wire-29 session on startup. Get operator
+approval and take a private backup before deploying. Use the usual deployment
+procedure, then verify that Tau creates a fresh canonical coordinator and
+admits the recovery prompt. Do not edit the old journal markers or manually
+remove repository, ticket, or extension state.
 
 ### Wire 28 to 29
 
 Before stopping the bot for the wire 28 to 29 upgrade, get operator approval
 for a new coordinator and save a handoff for the old coordinator's unfinished
 tasks. There is no in-place journal migration. On first start, the configured
-reset detaches the old session and the recovery service starts a new
+reset detaches the old session and startup recovery starts a new
 coordinator. The new coordinator will not resume the old conversation, timers
 or in-flight work.
 
