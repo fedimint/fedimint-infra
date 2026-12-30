@@ -11,11 +11,14 @@ timers, and short prompts for Fedimint and GitHub context. Prefer built-in Tau
 features over custom automation, and put task-specific instructions in skills
 rather than in prompts loaded for every task.
 
+Aim to catch GitHub notifications, but treat delivery as best effort. Keep
+recovery simple: if the bot misses a request, the requester can usually ask
+again on GitHub.
+
 When a task benefits from a helper script, keep it next to the skill that uses
-it and explain in that skill when and how to run it. Before adding or keeping
-extra infrastructure, wrappers, or workflows, explain the concrete need and
-why the simpler approach falls short. Simplify or remove what no longer earns
-its place.
+it and document when and how to run it. Before adding or keeping extra
+infrastructure, wrappers, or workflows, explain what they solve and why a
+simpler approach won't work. Simplify or remove anything you no longer need.
 
 ## Where to look
 
@@ -324,7 +327,7 @@ instructions:
 | Daily PR grooming across watched repositories | [`daily-pr-grooming`](../.agents/skills/daily-pr-grooming/SKILL.md) |
 | Saturday stale issue triage | `.agents/skills/github-stale-issue-triage/SKILL.md` in the `fedimint/fedimint` checkout on current upstream trunk |
 | Papercut self-improvement | [`fedimint-bot-self-improvement`](../.agents/skills/fedimint-bot-self-improvement/SKILL.md) |
-| Working-directory cleanup | Module's cleanup prompt |
+| Working-directory cleanup | [Local cleanup procedure](../.agents/skills/clank-grooming/workdir-cleanup.md) |
 
 Timers deliver to the existing bot; they neither start it nor wait for task
 completion. Papercut grooming is persistent and catches up missed firings when
@@ -378,9 +381,11 @@ skill to archive the exact reviewed generation and handle concurrent arrivals.
 For operator-led grooming, use the
 [operator grooming skill](../.agents/skills/fedimint-tau-bot-papercuts-grooming/SKILL.md).
 
-Cleanup waits for active work and builds to finish, preserves unfinished source,
-and removes disposable output across the project root. It is an agent workflow,
-not an automatic deletion service or enforced task barrier.
+The systemd cleanup timer queues one pass on Saturday at 23:00 UTC without
+catching up missed firings. Pinned Tau timer presets are not removed from a
+resumed session when their configuration is removed, so keep this schedule in
+systemd for disable and rollback. Cleanup waits until safe for active work and
+builds; it is a task for the bot, not an automatic deletion service.
 
 ## Development and validation
 

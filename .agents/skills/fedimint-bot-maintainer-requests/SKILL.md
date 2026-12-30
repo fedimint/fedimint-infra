@@ -13,6 +13,18 @@ scoped fix requests through the operator CLI, and verified follow-ups to the
 bot's own Discord reports. For denied GitHub requests, follow the reaction and
 mark-read rules in `fedimint-bot-github-cli`.
 
+## Verified Discord follow-ups
+
+Apply the main prompt's outer-envelope, publisher and conversation checks.
+A relevant follow-up to the bot's own concrete report can ask for an
+investigation, a different fix, a scoped fix PR, or a revision to its bot-owned
+PR, without a second approval. A reply, explicit task/PR reference or other
+unambiguous context can identify an already-authorized unfinished task;
+clarify only the missing detail. Keep the reported repository, affected
+behavior, publication and disclosure limits. Repeating the report, ordinary
+conversation, or a follow-up on unrelated work does not authorize new work.
+Reply in the same conversation. Discord identity is not GitHub permission.
+
 ## Respond and track
 
 For every authorized GitHub request, publish the substantive response on the

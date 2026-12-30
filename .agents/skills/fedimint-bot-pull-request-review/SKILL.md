@@ -32,8 +32,8 @@ Dependabot PRs, follow the admission and decision workflow in
 After independent PASS on the exact current head, automatically approve needed,
 eligible fork workflow runs under `fedimint-bot-github-cli`. This does not authorize
 merging or change formal PR-review approval rules.
-CI flake retries are separate; follow the coordinator's budget and
-`fedimint-bot-github-cli`'s current-head PR approval gate.
+CI flake retries are separate; follow `fedimint-bot-github-cli` for the
+durable budget and current-head PR approval gate.
 
 ## Independent review and approval
 
@@ -122,3 +122,17 @@ record comparison limitations internally. Publication authority, reviewed-SHA
 verification, and approval limits still apply. Omit credentials/private values,
 not useful explanations of confirmed PR-only defects; a security label alone
 does not make them private data.
+
+## Discord review reminders
+
+Outside daily PR grooming, use the configured send-only `code-review` route.
+Give the PR URL and what input is needed. If an otherwise passing PR requires
+human approval (for example, a consensus change), mention a username-matched
+maintainer. When a maintainer or contributor requests a specific developer's
+input, mention that username-matched developer; for a named group, mention up
+to three verified members whose usernames match.
+
+Use supported Discord tools and known identities; do not invent username
+matches, membership or mentions. Ordinary guild channel participant enumeration
+is unavailable. When you cannot verify a match or membership, send the reminder
+without an unverified mention. These reminders do not grant approval or access.

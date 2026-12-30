@@ -67,8 +67,8 @@ let
       }
       ''
         export PYTHONTZPATH=${pkgs.tzdata}/share/zoneinfo
-        python3 ${./tau-weekly-summary.py} ${../bin/tau-weekly-summary.py}
-        python3 ${./tau-github-collect.py} ${../bin/tau-github-collect.py}
+        python3 ${./tau-weekly-summary.py} ${../.agents/skills/fedimint-bot-weekly-dev-summary/tau-weekly-summary.py}
+        python3 ${./tau-github-collect.py} ${../.agents/skills/fedimint-bot-github-cli/tau-github-collect.py}
         mkdir "$out"
       '';
   disabledStart = disabled.config.systemd.services.tau-fedimint-bot.serviceConfig.ExecStart;
@@ -141,7 +141,7 @@ let
       }
       ''
         harness=$(grep -Eo '/nix/store/[^ ]+-tau-fedimint-harness.yaml' ${notificationsStart})
-        python3 ${./tau-github-inbox.py} ${../bin/tau-github-inbox.py}
+        python3 ${./tau-github-inbox.py} ${../.agents/skills/fedimint-bot-github-cli/tau-github-inbox.py}
         python3 ${./tau-github-startup.py} \
           ${githubNotificationsPackage}/bin/tau-ext-github-standalone "$harness"
         touch "$out"
@@ -333,13 +333,13 @@ let
         set -eu
         [ "$1" = api ] || exit 97
         case "$2" in
-          repos/fedimint/fedimint/collaborators)
-            [ "$3" = --paginate ] && [ "$4" = --slurp ] || exit 96
-            printf '%s\n' '[[{"login":"visible-user","permissions":{"push":true}},{"login":"reader","permissions":{"push":false}}]]'
-            ;;
           repos/fedimint/fedimint/contributors)
             [ "$3" = --paginate ] && [ "$4" = --slurp ] || exit 96
-            printf '%s\n' '[[{"login":"read-user"},{"login":"api-error"}]]'
+            case "''${mode:-}" in
+              failed) exit 1 ;;
+              malformed) printf '%s\n' '[[{"login":"read-user"}],[{"login":null}]]' ;;
+              *) printf '%s\n' '[[{"login":"first-page"}],[{"login":"read-user"},{"login":"dependabot[bot]"}]]' ;;
+            esac
             ;;
           *)
             exit 95
@@ -363,10 +363,9 @@ let
           }
         }
 
-        "$requester" list maintainers | grep -Fqx visible-user
-        ! "$requester" list maintainers | grep -Fqx reader
-        "$requester" list contributors | grep -Fqx read-user
-        expect_status 0 check read-user contributor
+        expect_status 0 check READ-user contributor
+        mode=failed expect_status 2 check read-user contributor
+        mode=malformed expect_status 2 check read-user contributor
         expect_status 1 check missing-user contributor
         expect_status 64 check visible-user maintainer
         touch "$out"
