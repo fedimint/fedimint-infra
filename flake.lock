@@ -6656,16 +6656,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1798661816,
-        "narHash": "sha256-MaKAUuOuFyI/lDKf9dD549ExTyWas6syI4WWg8Pmk5k=",
+        "lastModified": 1798666871,
+        "narHash": "sha256-7xU+AeSnuhMtA+DvUKZbtt1nhkVbM89RQk2fqOhPxQM=",
         "ref": "refs/heads/master",
-        "rev": "70a5a72cc95731f0bb877dc65378651e2c99c026",
-        "revCount": 77,
+        "rev": "13744afb2dd0da446c939128f2f9c39303a41409",
+        "revCount": 78,
         "type": "git",
         "url": "https://radicle.dpc.pw/zeY514sMfgDNMC8czs3C1V1MFsaH.git"
       },
       "original": {
-        "rev": "70a5a72cc95731f0bb877dc65378651e2c99c026",
+        "rev": "13744afb2dd0da446c939128f2f9c39303a41409",
         "type": "git",
         "url": "https://radicle.dpc.pw/zeY514sMfgDNMC8czs3C1V1MFsaH.git"
       }

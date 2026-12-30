@@ -141,7 +141,6 @@ let
       }
       ''
         harness=$(grep -Eo '/nix/store/[^ ]+-tau-fedimint-harness.yaml' ${notificationsStart})
-        python3 ${./tau-github-inbox.py} ${../.agents/skills/fedimint-bot-github-cli/tau-github-inbox.py}
         python3 ${./tau-github-startup.py} \
           ${githubNotificationsPackage}/bin/tau-ext-github-standalone "$harness"
         touch "$out"
@@ -413,9 +412,6 @@ let
         (lib.findFirst (
           p: (p.name or "") == "agent-browser"
         ) (throw "missing agent-browser") disabled.config.environment.systemPackages)
-        (lib.findFirst (
-          p: lib.getName p == "tau-github-inbox"
-        ) (throw "missing tau-github-inbox") disabled.config.environment.systemPackages)
         isolatePackage
         patchedDirenvPackage
         pkgs.bubblewrap
@@ -679,14 +675,6 @@ let
           "bash ${./tau-agent-browser-smoke.sh}",
           timeout=150,
       )
-      # The installed inbox ledger must survive the sandbox that created it.
-      machine.succeed(
-          "runuser -u tau-fedimint -- env HOME=/home/tau-fedimint "
-          "XDG_RUNTIME_DIR=/run/user/1001 "
-          "isolate -c /home/tau-fedimint/fedimint "
-          "exec --profile fedimint-bot -- tau-github-inbox pending"
-      )
-      machine.succeed("test -s /home/tau-fedimint/fedimint/.github-inbox.sqlite3")
       machine.succeed(
           "timeout -k 5 60 python ${./tau-scratch-cleanup.py} "
           "${pkgs.writeText "tau-scratch-tmpfiles.conf" (lib.concatStringsSep "\n" disabled.config.systemd.tmpfiles.rules)}",
