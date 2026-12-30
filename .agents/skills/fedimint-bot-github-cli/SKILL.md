@@ -421,8 +421,8 @@ Do not retry an ambiguous submission.
 
 ## Delivered GitHub notifications
 
-For a `github-notifications` delivery, checked mark, startup recovery, or timed
-inbox sweep, read the [inbox procedure](inbox.md) before acting. The coordinator
+For a `github-notifications` delivery or timed inbox sweep, read the
+[inbox procedure](inbox.md) before acting. The coordinator
 owns disposition; an unread notification is not the work queue or a grant of
 authority.
 

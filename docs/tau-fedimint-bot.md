@@ -166,15 +166,15 @@ informational only. Keep the existing `github-unread-diagnostics` timer ID and
 message for resumed sessions. When disabling notifications, cancel the timer
 explicitly: removing a preset leaves the persisted timer in place.
 
-The coordinator checks each thread and saves actionable work and recovery
-steps in Clank and the root active queue. It records each mark attempt in
-`/home/tau-fedimint/fedimint/.github-inbox.sqlite3`, then asks the notifier to
-clear that exact version without waiting for the work to finish. Preserve
-this file with Clank across upgrades. Inspect `tau-github-inbox pending` for
-interrupted attempts; the coordinator reconciles them on recovery and timed
-sweeps. A missing recovery locator or incomplete handoff keeps a thread unread.
-GitHub has no conditional mark-read operation. A post-write check can expose
-a race but cannot guarantee detection of same-second or delayed activity.
+The coordinator reads each notification, records real work in Clank, and
+puts pending work in the root `ACTIVE QUEUE`. It then acknowledges the
+notification without waiting for the work to finish. It records neither
+no-ops nor mark attempts.
+
+The notifier checks the notification before and after marking it read, but
+GitHub can still clear a concurrent update. We accept an occasional missed
+notification rather than maintain a second queue: someone can ask again.
+
 See [the inbox procedure](../.agents/skills/fedimint-bot-github-cli/SKILL.md#delivered-github-notifications).
 
 For task policy, use
