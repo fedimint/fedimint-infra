@@ -141,25 +141,25 @@ must target the bot. Repository watch subscriptions persist after the notifier
 stops. Notification admission and permission lookup are separate from outbound
 broker authority.
 
-On each genuine ten-minute timer firing, the canonical coordinator asks the
-notifier once per pinned repository for a coalesced pressure notice. It does
-this before checking Clank ticket caps, even if a cap blocks version sampling.
-For each validated notice, the coordinator adds one short line about a past
-pass to the local timer response. The pull does not call GitHub, and the
-coordinator sends no separate alert and opens no ticket for the notice.
+The bot owns the account and inbox. Use `tau-ext-github-standalone`.
+Reserve `tau-ext-github-watch` for a human's shared account. The canonical
+coordinator handles admitted activity immediately. Every ten minutes it
+also polls the pinned repositories for unresolved versions, including old
+unread threads, and handles them one at a time. Pressure notices are
+informational only. Keep the existing `github-unread-diagnostics` timer ID and
+message for resumed sessions. When disabling notifications, cancel the timer
+explicitly: removing a preset leaves the persisted timer in place.
 
-The coordinator separately pulls sampled unread versions and records blocked
-cases in local Clank. The runner operator resolves those cases; diagnostic
-records cannot mark GitHub threads read. When disabling this feature, arrange
-explicit operator cancellation of the persisted
-`github-unread-diagnostics` timer. Removing its preset alone does not cancel a
-timer in the resumed session.
-
-The notifier clears verified filtered versions on the first eligible poll without
-waking the coordinator. GitHub's per-thread mark-read endpoint has no supported
-version precondition. Even after the final recheck, a new mention can arrive
-before the write and be marked read without delivery. A longer quiet period
-would delay cleanup but would not eliminate that gap.
+The coordinator checks each thread and saves actionable work and recovery
+steps in Clank and the root active queue. It records each mark attempt in
+`/home/tau-fedimint/fedimint/.github-inbox.sqlite3`, then asks the notifier to
+clear that exact version without waiting for the work to finish. Preserve
+this file with Clank across upgrades. Inspect `tau-github-inbox pending` for
+interrupted attempts; the coordinator reconciles them on recovery and timed
+sweeps. A missing recovery locator or incomplete handoff keeps a thread unread.
+GitHub has no conditional mark-read operation. A post-write check can expose
+a race but cannot guarantee detection of same-second or delayed activity.
+See [the inbox procedure](../.agents/skills/fedimint-bot-github-cli/SKILL.md#delivered-github-notifications).
 
 For task policy, use
 [`fedimint-bot-maintainer-requests`](../.agents/skills/fedimint-bot-maintainer-requests/SKILL.md)

@@ -28,7 +28,8 @@ with open(sys.argv[2], encoding="utf-8") as source:
     harness = json.load(source)
 config = harness["extensions"]["github-notifications"]["config"]
 
-assert config["filtered_unread_expiry_seconds"] == 1
+assert "filtered_unread_expiry_seconds" not in config
+assert config["triage_enabled"] is True
 assert config["target"] == "canonical_main"
 assert config["diagnostic_triage"] is True
 assert {route["repository"]: route["repository_id"] for route in config["diagnostic_repositories"]} == {
@@ -47,13 +48,15 @@ assert profile["timers"]["github-unread-diagnostics"] == {
     "replace": False,
     "message": "Record unresolved GitHub notification diagnostics.",
 }
-assert "github_next_diagnostic" in profile["tool_policy"]["canonical_main_only"]
-assert [
-    (group, role)
-    for group, group_config in harness["agents"]["role_groups"].items()
-    for role, role_config in group_config.get("roles", {}).items()
-    if "github_next_diagnostic" in role_config.get("enable_tools", [])
-] == [("coordinator", "coordinator")]
+inbox_tools = {"github_mark_read", "github_next_diagnostic", "github_next_triage"}
+assert inbox_tools.issubset(profile["tool_policy"]["canonical_main_only"])
+for name in inbox_tools:
+    assert [
+        (group, role)
+        for group, group_config in harness["agents"]["role_groups"].items()
+        for role, role_config in group_config.get("roles", {}).items()
+        if name in role_config.get("enable_tools", [])
+    ] == [("coordinator", "coordinator")]
 
 with subprocess.Popen(
     [sys.argv[1]], stdin=subprocess.PIPE, stdout=subprocess.PIPE, bufsize=0
@@ -88,14 +91,14 @@ with subprocess.Popen(
                 if event["event"] == "tool.registration_declared":
                     tool = event["payload"]["tool"]
                     name = tool.get("model_visible_name")
-                    if name in {"github_mark_read", "github_next_diagnostic"}:
+                    if name in inbox_tools:
                         assert name not in tools, message
                         tools[name] = tool
             if message["message"] == "ready":
                 break
         else:
             raise AssertionError("notifier did not declare readiness")
-        assert set(tools) == {"github_mark_read", "github_next_diagnostic"}
+        assert set(tools) == inbox_tools
         mark_read = tools["github_mark_read"]
         assert mark_read["enabled_by_default"] is False, mark_read
         assert mark_read["parameters"] == {
@@ -104,6 +107,14 @@ with subprocess.Popen(
             "required": ["notification_id"],
             "additionalProperties": False,
         }, mark_read
+        triage = tools["github_next_triage"]
+        assert triage["enabled_by_default"] is False, triage
+        assert triage["parameters"] == {
+            "type": "object",
+            "properties": {"repository_id": {"type": "integer", "minimum": 1}},
+            "required": ["repository_id"],
+            "additionalProperties": False,
+        }, triage
         diagnostic = tools["github_next_diagnostic"]
         assert diagnostic["enabled_by_default"] is False, diagnostic
         assert diagnostic["parameters"] == {

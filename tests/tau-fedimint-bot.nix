@@ -141,6 +141,7 @@ let
       }
       ''
         harness=$(grep -Eo '/nix/store/[^ ]+-tau-fedimint-harness.yaml' ${notificationsStart})
+        python3 ${./tau-github-inbox.py} ${../bin/tau-github-inbox.py}
         python3 ${./tau-github-startup.py} \
           ${githubNotificationsPackage}/bin/tau-ext-github-standalone "$harness"
         touch "$out"
@@ -199,10 +200,10 @@ let
            })
            and (.agents.role_groups.coordinator.roles.coordinator.main_priority == 10)
            and ((.profiles["fedimint-coordinator"].tool_policy.canonical_main_only // [])
-             | index("github_next_diagnostic") == null)
+             | index("github_next_diagnostic") == null and index("github_next_triage") == null)
            and ([.agents.role_groups[].roles | to_entries[]
              | select((.value.enable_tools // [])
-               | index("github_mark_read") or index("github_next_diagnostic"))] == [])
+               | index("github_mark_read") or index("github_next_diagnostic") or index("github_next_triage"))] == [])
         ' "$harness"
 
         # The daily unit submits one dated task to the existing coordinator.
@@ -413,6 +414,9 @@ let
         (lib.findFirst (
           p: (p.name or "") == "agent-browser"
         ) (throw "missing agent-browser") disabled.config.environment.systemPackages)
+        (lib.findFirst (
+          p: lib.getName p == "tau-github-inbox"
+        ) (throw "missing tau-github-inbox") disabled.config.environment.systemPackages)
         isolatePackage
         patchedDirenvPackage
         pkgs.bubblewrap
@@ -676,6 +680,14 @@ let
           "bash ${./tau-agent-browser-smoke.sh}",
           timeout=150,
       )
+      # The installed inbox ledger must survive the sandbox that created it.
+      machine.succeed(
+          "runuser -u tau-fedimint -- env HOME=/home/tau-fedimint "
+          "XDG_RUNTIME_DIR=/run/user/1001 "
+          "isolate -c /home/tau-fedimint/fedimint "
+          "exec --profile fedimint-bot -- tau-github-inbox pending"
+      )
+      machine.succeed("test -s /home/tau-fedimint/fedimint/.github-inbox.sqlite3")
       machine.succeed(
           "timeout -k 5 60 python ${./tau-scratch-cleanup.py} "
           "${pkgs.writeText "tau-scratch-tmpfiles.conf" (lib.concatStringsSep "\n" disabled.config.systemd.tmpfiles.rules)}",
