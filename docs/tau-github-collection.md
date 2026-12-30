@@ -8,42 +8,18 @@ or send writes. It supports the six exact list endpoints; singleton PR details
 remain a separate ordinary JSON-object read. The inventory endpoint remains
 compatible for other callers, but **weekly reports must not use it**.
 
-## Weekly scope and budgets
+## Weekly evidence during deployment
 
-The installed weekly skill now authorizes bounded recent-updated reporting,
-not whole-history completeness. Use its two `gh issue/pr list --state all`
-searches with `updated:>=START`, no upper updated cutoff, and a 150-result limit
-each. These named commands are supported by the pinned broker. A REST `since`
-query is not supported; do not replace the command with an unapproved shape.
-Reaching a discovery cap is a disclosed possible omission, not a reason to
-split searches or enumerate historical items. Fetch only evidence needed for
-claims; do not mechanically collect six sources per PR.
+The [weekly summary skill](../.agents/skills/fedimint-bot-weekly-dev-summary/SKILL.md)
+defines the scope, budgets, and durable evidence paths. When you resume a
+task, validate and reuse the recorded paths, including paths to legacy
+evidence in matching checkouts.
 
-Use one network reader, at most 300 candidates, a 1,000-estimated-request budget
-(100 reserved for status checks), a 1,000-core-request reserve, 30 minutes of
-collection across resumes, and at most one transient retry per read / five
-retry requests total. Record reservations and actual returned page counts in
-one durable ledger. These are agent planning limits, not hard broker admission
-limits: pagination can consume requests before returning. The helper's
-deadline is a backstop, not a guarantee of a particular request count.
-Do not wait automatically across quota resets or restart budgets on resume.
-Synthesis delegates read saved evidence without issuing network requests.
-
-For new weekly occurrences, keep private evidence, the ledger, and the draft
-in an owner-private occurrence directory directly under the managed bot project
-root, outside all source checkouts. The managed root contains no tracked source.
-The weekly skill defines the repository-specific occurrence ID and directory
-allocation. Run the helper from the managed project root and pass absolute
-capture filenames. The helper running in the collection shell opens the capture
-locally; brokered `gh` does not receive the capture filename.
-
-Record the repository, exact UTC window, paths, and publication state in the
-durable task. On resume, validate and reuse the exact recorded paths, including
-legacy evidence inside the matching checkout, without moving or deleting it.
-During deployment, preserve weekly evidence under the managed project root and
-in matching checkouts, along with the durable task records. Check both evidence
-locations and the task records read-only before and after restart. A restart
-does not authorize publication or resumption, even if it clears the live session.
+During deployment, leave recorded weekly evidence in place under the managed
+project root and in matching checkouts. Keep the durable task records as well.
+Check both evidence locations and the task records without modifying them,
+before and after the restart. Do not treat a restart as permission to publish
+or resume, even if it clears the live session.
 
 Create an owner-private directory with `mktemp -d`, then provide a new filename
 inside it. The helper refuses to overwrite any existing file, creates the capture

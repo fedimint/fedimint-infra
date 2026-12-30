@@ -22,8 +22,9 @@ From the bot project root, run:
 tau-backport-evidence PR RUN ATTEMPT
 ```
 
-The helper uses brokered `gh` to tie the current completed attempt to the
-merged trunk PR. It reads per-target results from that attempt's notification
+The command wraps the adjacent [helper](tau-backport-evidence.py), which uses
+brokered `gh` to tie the current completed attempt to the merged trunk PR.
+It reads per-target results from that attempt's notification
 step inputs, even if the backport job was green. Neither a failed job nor a
 new issue establishes that a target failed. Recover only targets in the helper's
 `failed_targets` that still carry the request label. If the run is still active
