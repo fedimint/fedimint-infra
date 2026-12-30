@@ -4,6 +4,19 @@ The bot runs as `tau-fedimint` on runner-01, in the systemd system service
 `tau-fedimint-bot.service`. It handles GitHub work, admitted Discord requests,
 and scheduled maintenance through one coordinator.
 
+## Keep the bot close to stock Tau
+
+The bot should be a standard Tau setup with a few Fedimint skills, a few
+timers, and short prompts for Fedimint and GitHub context. Prefer built-in Tau
+features over custom automation, and put task-specific instructions in skills
+rather than in prompts loaded for every task.
+
+When a task benefits from a helper script, keep it next to the skill that uses
+it and explain in that skill when and how to run it. Before adding or keeping
+extra infrastructure, wrappers, or workflows, explain the concrete need and
+why the simpler approach falls short. Simplify or remove what no longer earns
+its place.
+
 ## Where to look
 
 | Concern | Source |
