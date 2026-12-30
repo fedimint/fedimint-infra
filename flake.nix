@@ -31,7 +31,7 @@
       inputs.linked-specs-skills.follows = "linked-specs-skills";
       # Track published extension trunks independently of the Tau lock.
       inputs.tau-ext-discord.url = "git+https://radicle.dpc.pw/z3xEMWxFEWv7fKYLRhYVCpytsrcSd.git?rev=a660c3077a1c45a79243b1e49f7a065ac81d6543";
-      inputs.tau-ext-github-standalone.url = "git+https://radicle.dpc.pw/zeY514sMfgDNMC8czs3C1V1MFsaH.git?rev=44915304cfc84a84685a004810e33c29dd43c32b";
+      inputs.tau-ext-github-standalone.url = "git+https://radicle.dpc.pw/zeY514sMfgDNMC8czs3C1V1MFsaH.git?rev=70a5a72cc95731f0bb877dc65378651e2c99c026";
       inputs.tau-ext-pim.url = "git+https://radicle.dpc.pw/z4FCuiVzFns5iTquhsYCntZyVWCqi.git?rev=b040176a1a20f5c00161f64df5a942a2d5c007fe";
       inputs.tau-ext-rhai.url = "git+https://radicle.dpc.pw/z5RLeoLpNH8Wuba64rZ63u61RkQp.git?rev=40ce2ad3845347c26c2a92041ecf4a4486361916";
       inputs.tau-ext-rostra.url = "git+https://radicle.dpc.pw/z4LrrRivcgNjJii5wzbjTvA8ttt6o.git?rev=040a755e4e9986198750267004cce1e61e322630";
