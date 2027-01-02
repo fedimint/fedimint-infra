@@ -148,6 +148,10 @@ pending and who can unblock it.
 - Only for general review with no applicable reviewer or owner, choose randomly
   from the authoritative maintainer roster or a complete collaborator roster
   with verified `write` or `admin` permission. Unreadable evidence is not absence.
+  For the collaborator fallback, follow **Collaborator roster for review routing**
+  in `fedimint-bot-github-cli`.
+  If neither roster is complete, report reviewer selection as blocked under
+  **Maintainer actions** for the responsible team; do not select a person.
   Exclude the author and bots and keep the same reviewer for the outstanding action.
   Use `maintainers-contact-information` to map identities, not permissions.
 

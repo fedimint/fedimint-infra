@@ -67,6 +67,32 @@ From validated pages, keep only open objects with `pull_request` and extract
 the fields listed above. Use the issue records' timestamps and author. Leave
 `isDraft` unknown if the issue record doesn't provide it.
 
+## Collaborator roster for review routing
+
+Only when an admitted task needs a complete fallback roster, use the exact
+target repository from that task. From the bot project root, substitute its
+owner and repository:
+
+```sh
+gh api repos/OWNER/REPO/collaborators --paginate --slurp
+gh api repos/OWNER/REPO/collaborators/USERNAME/permission
+```
+
+Buffer the entire first command's output and discard it if the command fails:
+a later-page error can leave partial output. Validate the slurped result as a
+nonempty array of page arrays, with every entry an object having a valid login
+and a permissions object with boolean `push` and `admin` fields. Missing,
+malformed, incomplete, or unreadable data means the roster is unknown, not
+empty. A successful response alone does not establish full visibility: require
+separate authorized evidence that the credential can see the full roster for
+that repository, or treat it as incomplete. Do not seek broader access.
+Use the second read to verify the effective native permission of each potential
+human reviewer on that same repository; accept only `write` or
+`admin`. An error or malformed permission response leaves eligibility unknown.
+Do not select randomly from a partial or unverified eligible set. Exclude bots
+and the PR author and follow the requesting task's routing rules. These reads
+grant no authority or permissions.
+
 ## Team membership reads
 
 Read `CODEOWNERS` from the PR's verified base ref in the checkout. Look in
